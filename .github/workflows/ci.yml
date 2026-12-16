@@ -1,0 +1,29 @@
+name: ci
+on:
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:  # a real database, for the migration check and later tests
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: awards, POSTGRES_PASSWORD: awards, POSTGRES_DB: group_chat_awards }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U awards" --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgres://awards:awards@localhost:5432/group_chat_awards?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod   # one source of truth for the Go version
+          cache-dependency-path: api/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Migrations apply on a clean database
+        run: go run -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@latest -dir internal/store/migrations postgres "$DATABASE_URL" up
