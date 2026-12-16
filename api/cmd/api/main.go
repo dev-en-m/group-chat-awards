@@ -37,7 +37,7 @@ func main() {
 	}
 	defer db.Close()
 
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: httpapi.NewRouter(db), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: ":" + cfg.Port, Handler: httpapi.NewRouter(log, db, cfg.FrontendOrigin), ReadHeaderTimeout: 5 * time.Second}
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

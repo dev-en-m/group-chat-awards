@@ -6,15 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
-func NewRouter(db *pgxpool.Pool) http.Handler {
-	r := chi.NewRouter()
-	r.Get("/healthz", health(db))
-	return r
-}
 
 // health is green only when the database answers. We never send the error text to the client.
 func health(db *pgxpool.Pool) http.HandlerFunc {
