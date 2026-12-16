@@ -1,0 +1,22 @@
+# Go
+api/bin/
+*.test
+*.out
+coverage.*
+
+# Node
+node_modules/
+web/.next/
+web/out/
+.vercel
+*.tsbuildinfo
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Operating system and editors
+.DS_Store
+.idea/
+.vscode/
