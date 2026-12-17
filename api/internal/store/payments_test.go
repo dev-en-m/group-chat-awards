@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"os"
 	"testing"
 
@@ -93,7 +94,7 @@ func TestRecordPaidUnknownReport(t *testing.T) {
 	if _, err := NewPayments(pool).RecordPaid(ctx, "evt_test_unknown", PaidSession{ReportID: "not-a-uuid", SessionID: "cs_x", Amount: 1, Currency: "usd"}); err == nil {
 		t.Fatal("want an error for a bad report id")
 	}
-	if _, err := NewPayments(pool).RecordPaid(ctx, "evt_test_unknown", PaidSession{ReportID: "00000000-0000-0000-0000-000000000000", SessionID: "cs_x", Amount: 1, Currency: "usd"}); err == nil {
-		t.Fatal("want an error for a report that does not exist")
+	if _, err := NewPayments(pool).RecordPaid(ctx, "evt_test_unknown", PaidSession{ReportID: "00000000-0000-0000-0000-000000000000", SessionID: "cs_x", Amount: 1, Currency: "usd"}); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v; want ErrNotFound for a report that does not exist", err)
 	}
 }

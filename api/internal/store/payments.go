@@ -2,13 +2,17 @@ package store
 
 import (
 	"context"
+	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/dev-en-m/group-chat-awards/api/internal/store/db"
 )
+
+const foreignKeyViolation = "23503"
 
 type PaidSession struct {
 	ReportID  string
@@ -41,6 +45,10 @@ func (p *Payments) RecordPaid(ctx context.Context, eventID string, s PaidSession
 		return false, nil
 	}
 	if err := q.InsertPayment(ctx, db.InsertPaymentParams{ReportID: reportID, StripeSessionID: s.SessionID, Amount: int32(s.Amount), Currency: s.Currency}); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == foreignKeyViolation {
+			return false, ErrNotFound
+		}
 		return false, err
 	}
 	changed, err := q.MarkReportPaid(ctx, db.MarkReportPaidParams{ID: reportID, PaidAt: pgtype.Int8{Int64: time.Now().Unix(), Valid: true}})
