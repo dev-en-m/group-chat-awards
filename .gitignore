@@ -21,3 +21,4 @@ web/out/
 .idea/
 .vscode/
 web/lib/parser/fixtures/real/
+data/
