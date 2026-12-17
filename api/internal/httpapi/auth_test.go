@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -21,7 +22,11 @@ func (f *fakeProvider) AuthorizationURL(state, redirectURI string) string {
 
 func (f *fakeProvider) Authenticate(ctx context.Context, code string) (auth.Identity, error) {
 	f.called = true
-	return auth.Identity{WorkOSUserID: "user_01", Email: "a@example.com"}, nil
+	return auth.Identity{WorkOSUserID: "user_01", Email: "a@example.com", SessionID: "session_01"}, nil
+}
+
+func (f *fakeProvider) LogoutURL(sessionID, returnTo string) string {
+	return "https://auth.example/logout?session_id=" + sessionID + "&return_to=" + url.QueryEscape(returnTo)
 }
 
 type fakeUsers struct{ users map[string]store.User }
@@ -136,5 +141,55 @@ func TestMeNeedsValidSession(t *testing.T) {
 		if rec.Code != tc.want {
 			t.Errorf("%s: status %d, want %d", tc.name, rec.Code, tc.want)
 		}
+	}
+}
+
+func cookieNamed(rec *httptest.ResponseRecorder, name string) *http.Cookie {
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == name {
+			return c
+		}
+	}
+	return nil
+}
+
+func TestCallbackKeepsWorkOSSession(t *testing.T) {
+	h, _, _ := newTestRouter()
+	state, c := login(t, h, "")
+	rec := callback(h, "code=abc&state="+state, c)
+	got := cookieNamed(rec, providerCookie)
+	if got == nil || got.Value != "session_01" || !got.HttpOnly || got.MaxAge < 0 {
+		t.Fatalf("WorkOS session cookie = %+v, want session_01, HttpOnly", got)
+	}
+}
+
+func TestLogoutEndsTheWorkOSSessionToo(t *testing.T) {
+	h, _, _ := newTestRouter()
+	req := httptest.NewRequest("POST", "/auth/logout", nil)
+	req.AddCookie(&http.Cookie{Name: providerCookie, Value: "session_01"})
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	var body struct{ LogoutURL string }
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("logout = %d, %v; want 200 with JSON", rec.Code, err)
+	}
+	want := "https://auth.example/logout?session_id=session_01&return_to=" + url.QueryEscape("https://awards.example")
+	if body.LogoutURL != want {
+		t.Errorf("logoutUrl = %q, want %q", body.LogoutURL, want)
+	}
+	for _, name := range []string{auth.SessionCookie, providerCookie} {
+		if c := cookieNamed(rec, name); c == nil || c.MaxAge >= 0 {
+			t.Errorf("cookie %s = %+v, want it deleted", name, c)
+		}
+	}
+}
+
+func TestLogoutWithoutWorkOSSessionJustClearsCookies(t *testing.T) {
+	h, _, _ := newTestRouter()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "/auth/logout", nil))
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("logout = %d, want 204", rec.Code)
 	}
 }

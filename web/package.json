@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "idb-keyval": "^6.3.0",
     "jszip": "^3.10.2",
     "motion": "^15.0.3",
     "next": "16.5.2",

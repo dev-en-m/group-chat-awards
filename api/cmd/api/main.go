@@ -43,6 +43,7 @@ func main() {
 		Log:            log,
 		DB:             db,
 		Users:          store.NewUsers(db),
+		Reports:        store.NewReports(db),
 		Sessions:       auth.NewSessions(cfg.SessionSecret),
 		Provider:       auth.NewWorkOS(cfg.WorkOSAPIKey, cfg.WorkOSClientID),
 		FrontendOrigin: cfg.FrontendOrigin,

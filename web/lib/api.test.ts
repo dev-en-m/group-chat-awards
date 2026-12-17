@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiFetch } from "./api";
+import { apiFetch, endSession } from "./api";
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status });
@@ -37,5 +37,33 @@ describe("apiFetch", () => {
     await expect(
       apiFetch("/auth/logout", { method: "POST" }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("endSession", () => {
+  it("goes to the WorkOS logout address when the API gives one", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("window", { location: { assign } });
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          json({ logoutUrl: "https://auth.example/logout?x=1" }, 200),
+        ),
+    );
+    await endSession();
+    expect(assign).toHaveBeenCalledWith("https://auth.example/logout?x=1");
+  });
+
+  it("goes home when there is no WorkOS session to end", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("window", { location: { assign } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
+    );
+    await endSession();
+    expect(assign).toHaveBeenCalledWith("/");
   });
 });
