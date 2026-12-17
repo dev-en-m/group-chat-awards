@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { MotionConfig, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AwardKey } from "@/lib/awards/meta";
 import { SITE_DOMAIN } from "@/lib/config";
 import { setHidden, type CurrentReport } from "@/lib/report/current";
@@ -17,16 +17,22 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 export function StoryPlayer({
   report,
   items: given,
+  readOnly = false,
+  onHiddenChange,
 }: {
   report: Pick<CurrentReport, "title" | "awards" | "hidden"> &
     Partial<CurrentReport>;
   items?: StoryItem[];
+  readOnly?: boolean;
+  onHiddenChange?: (hidden: string[]) => void;
 }) {
   const paid = given !== undefined;
   const items = given ?? freeStory(report as CurrentReport);
   const locked = paid ? [] : lockedTitles(report as CurrentReport);
   const [i, setI] = useState(0);
   const [end, setEnd] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
   const [hidden, setHiddenState] = useState<string[]>(report.hidden);
 
   const item = items[i];
@@ -34,12 +40,36 @@ export function StoryPlayer({
   const next = () =>
     i < items.length - 1 ? setI(i + 1) : paid ? undefined : setEnd(true);
   const prev = () => (end ? setEnd(false) : setI(Math.max(0, i - 1)));
+  const download = async () => {
+    if (!cardRef.current) return;
+    setSaving(true);
+    try {
+      const { toPng } = await import("html-to-image");
+      const url = await toPng(cardRef.current, {
+        pixelRatio: 2,
+        cacheBust: true,
+        filter: (node) =>
+          !(node instanceof HTMLElement && node.dataset.noCapture),
+      });
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${report.title ?? "awards"}-${item.id}.png`.replace(
+        /\s+/g,
+        "-",
+      );
+      link.click();
+    } finally {
+      setSaving(false);
+    }
+  };
   const toggleHide = () => {
     const nextHidden = isHidden
       ? hidden.filter((id) => id !== item.id)
       : [...hidden, item.id];
     setHiddenState(nextHidden);
-    setHidden(nextHidden.filter((id) => id !== "note") as AwardKey[]);
+    const kept = nextHidden.filter((id) => id !== "note");
+    if (onHiddenChange) onHiddenChange(kept);
+    else setHidden(kept as AwardKey[]);
   };
 
   // Keyboard on a computer: → and Space go forward, ← goes back.
@@ -168,6 +198,7 @@ export function StoryPlayer({
             <BackIcon />
           </button>
           <div
+            ref={cardRef}
             className="story-card"
             style={{ background: light ? "#FFF6D6" : "#0B0B0C", color: ink }}
           >
@@ -200,29 +231,34 @@ export function StoryPlayer({
                 />
               ))}
             </div>
-            <button
-              onClick={toggleHide}
-              aria-label={isHidden ? "Show this card again" : "Hide this card"}
-              title={isHidden ? "Show this card again" : "Hide this card"}
-              style={{
-                position: "absolute",
-                top: 4,
-                right: 12,
-                zIndex: 4,
-                width: 44,
-                height: 44,
-                borderRadius: 999,
-                border: 0,
-                background: "transparent",
-                color: "inherit",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <EyeOffIcon size={20} />
-            </button>
+            {!readOnly && (
+              <button
+                data-no-capture="true"
+                onClick={toggleHide}
+                aria-label={
+                  isHidden ? "Show this card again" : "Hide this card"
+                }
+                title={isHidden ? "Show this card again" : "Hide this card"}
+                style={{
+                  position: "absolute",
+                  top: 4,
+                  right: 12,
+                  zIndex: 4,
+                  width: 44,
+                  height: 44,
+                  borderRadius: 999,
+                  border: 0,
+                  background: "transparent",
+                  color: "inherit",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <EyeOffIcon size={20} />
+              </button>
+            )}
             {/* One entrance animation for each card: it rises and fades in. */}
             <motion.div
               key={item.id}
@@ -266,18 +302,20 @@ export function StoryPlayer({
                 zIndex: 1,
               }}
             >
-              <span>{SITE_DOMAIN}</span>
+              <span>{paid ? "" : SITE_DOMAIN}</span>
               <span>
                 {i + 1} of {items.length}
               </span>
             </div>
             <button
+              data-no-capture="true"
               className="zone"
               style={{ left: 0 }}
               onClick={prev}
               aria-label="Previous card"
             />
             <button
+              data-no-capture="true"
               className="zone"
               style={{ right: 0 }}
               onClick={next}
@@ -386,40 +424,65 @@ export function StoryPlayer({
               gap: 12,
             }}
           >
-            <div
-              style={{
-                font: "700 12px/1 var(--font-hanken), sans-serif",
-                letterSpacing: ".1em",
-                textTransform: "uppercase",
-                color: "#6B4A2E",
-              }}
-            >
-              This card
-            </div>
-            <button
-              onClick={toggleHide}
-              className="row"
-              style={{
-                background: "#FFF6D6",
-                border: "1px solid rgba(58,36,20,.18)",
-                minHeight: 52,
-                fontWeight: 600,
-              }}
-            >
-              <EyeOffIcon />
-              {isHidden ? "Show this card again" : "Hide this card"}
-            </button>
-            <p
-              style={{
-                margin: "-4px 4px 0",
-                font: "400 13px/1.4 var(--font-hanken), sans-serif",
-                color: "#6B4A2E",
-              }}
-            >
-              {isHidden
-                ? "Hidden. It will not appear on your share link or in downloads."
-                : "Hidden cards never appear on your share link."}
-            </p>
+            {!readOnly && (
+              <div
+                style={{
+                  font: "700 12px/1 var(--font-hanken), sans-serif",
+                  letterSpacing: ".1em",
+                  textTransform: "uppercase",
+                  color: "#6B4A2E",
+                }}
+              >
+                This card
+              </div>
+            )}
+            {!readOnly && (
+              <button
+                onClick={toggleHide}
+                className="row"
+                style={{
+                  background: "#FFF6D6",
+                  border: "1px solid rgba(58,36,20,.18)",
+                  minHeight: 52,
+                  fontWeight: 600,
+                }}
+              >
+                <EyeOffIcon />
+                {isHidden ? "Show this card again" : "Hide this card"}
+              </button>
+            )}
+            {paid && !readOnly && (
+              <button
+                onClick={download}
+                disabled={isHidden || saving}
+                className="row"
+                style={{
+                  background: "#FFF6D6",
+                  border: "1px solid rgba(58,36,20,.18)",
+                  minHeight: 52,
+                  fontWeight: 600,
+                }}
+              >
+                {saving
+                  ? "Making the image…"
+                  : isHidden
+                    ? "Hidden cards cannot be downloaded"
+                    : "Download image"}
+              </button>
+            )}
+            {!readOnly && (
+              <p
+                style={{
+                  margin: "-4px 4px 0",
+                  font: "400 13px/1.4 var(--font-hanken), sans-serif",
+                  color: "#6B4A2E",
+                }}
+              >
+                {isHidden
+                  ? "Hidden. It will not appear on your share link or in downloads."
+                  : "Hidden cards never appear on your share link."}
+              </p>
+            )}
           </div>
           {!paid && (
             <Link className="btn" href="/paywall" style={{ width: "100%" }}>
