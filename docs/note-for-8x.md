@@ -18,6 +18,7 @@ Group Chat Awards 2026 turns a WhatsApp group chat into a year-end awards story.
 - **Privacy by design.** The browser parses the chat and counts the awards. The server and the model get only coded data (`Member A`), with links, emails and phone numbers removed. The share link keeps the real names after the `#` sign, which a server never receives.
 - **Payments.** A signed Stripe webhook is idempotent: the same event twice writes one payment. One database transaction writes the event, the payment and the status.
 - **A model that cannot break the page.** The server checks every field of the model answer against a schema. A template with the real numbers replaces a bad field. A moderation check, a 20-second limit and 1 retry guard the call.
+- **Observability.** Each model call sends a Langfuse trace (the generation, its model, its time, and a warning event that lists the fields that fell back). A thumbs up or down on the speeches becomes a score on the same trace. A trace holds counts only, never chat text.
 - **Tests.** Go unit tests, database tests against real Postgres in CI, Vitest tests, and Playwright smoke tests in their own profile.
 
 ## How AI was used
@@ -31,4 +32,4 @@ Group Chat Awards 2026 turns a WhatsApp group chat into a year-end awards story.
 - Stripe runs in test mode. No real money moves.
 - The frontend runs on the Vercel Hobby plan, which is for non-commercial use. A commercial launch needs a paid plan.
 - "Download image" is on the desktop layout only. Phones hide the side panel.
-- Langfuse traces and PostHog analytics are not built.
+- PostHog analytics is not built.

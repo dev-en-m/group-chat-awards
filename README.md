@@ -41,6 +41,7 @@ flowchart LR
 | Frontend | Next.js 16 (App Router), React, Tailwind, motion, Vitest, Playwright |
 | Payments | Stripe Checkout and a signed, idempotent webhook |
 | Model | OpenAI with a strict JSON schema, moderation, a 20-second limit and 1 retry |
+| Traces | Langfuse (OpenTelemetry for traces, scores for thumbs), optional |
 | Hosting | API: Docker image on GHCR, deployed over SSH by GitHub Actions. Frontend: Vercel |
 
 ## Run it on your computer

@@ -86,3 +86,9 @@ export const getShared = (code: string) =>
   apiFetch<{ awards: unknown; result: unknown }>(
     `/s/${encodeURIComponent(code)}`,
   );
+
+export const sendFeedback = (id: string, value: 0 | 1) =>
+  apiFetch<void>(`/v1/reports/${encodeURIComponent(id)}/feedback`, {
+    method: "POST",
+    body: JSON.stringify({ value }),
+  });
