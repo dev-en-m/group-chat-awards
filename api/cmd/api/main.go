@@ -11,8 +11,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/dev-en-m/group-chat-awards/api/internal/auth"
 	"github.com/dev-en-m/group-chat-awards/api/internal/config"
 	"github.com/dev-en-m/group-chat-awards/api/internal/httpapi"
+	"github.com/dev-en-m/group-chat-awards/api/internal/store"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -37,7 +39,18 @@ func main() {
 	}
 	defer db.Close()
 
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: httpapi.NewRouter(log, db, cfg.FrontendOrigin), ReadHeaderTimeout: 5 * time.Second}
+	handler := httpapi.NewRouter(httpapi.Deps{
+		Log:            log,
+		DB:             db,
+		Users:          store.NewUsers(db),
+		Sessions:       auth.NewSessions(cfg.SessionSecret),
+		Provider:       auth.NewWorkOS(cfg.WorkOSAPIKey, cfg.WorkOSClientID),
+		FrontendOrigin: cfg.FrontendOrigin,
+		PublicAPIURL:   cfg.PublicAPIURL,
+		CookieDomain:   cfg.CookieDomain,
+	})
+	srv := &http.Server{Addr: ":" + cfg.Port, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
+
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
