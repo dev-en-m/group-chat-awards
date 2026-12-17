@@ -9,6 +9,7 @@ import {
   ApiError,
   getMe,
   getReport,
+  generateReport,
   endSession,
   type ServerReport,
 } from "@/lib/api";
@@ -19,6 +20,7 @@ import {
   startCheckout,
   waitForPaid,
 } from "@/lib/payment/payment";
+import { SAMPLE_OUTPUT } from "@/lib/sample/output";
 import { setCurrentReport } from "@/lib/report/current";
 import { loadSaved, type SavedReport } from "@/lib/report/saved";
 
@@ -64,6 +66,24 @@ export function ReportView({ id }: { id: string }) {
       .catch(() => setLate(true));
     return () => stop.abort();
   }, [returned, status, id]);
+
+  const isSample = state.name === "ready" && state.server.sample;
+  const [writing, setWriting] = useState<"idle" | "failed">("idle");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (status !== "paid") return;
+    let current = true;
+    generateReport(id, isSample ? SAMPLE_OUTPUT : undefined)
+      .then(() => getReport(id))
+      .then((server) => {
+        if (current)
+          setState((old) => (old.name === "ready" ? { ...old, server } : old));
+      })
+      .catch(() => current && setWriting("failed"));
+    return () => {
+      current = false;
+    };
+  }, [status, id, attempt, isSample]);
 
   async function pay() {
     setPaying("busy");
@@ -230,6 +250,34 @@ export function ReportView({ id }: { id: string }) {
             {state.server.status !== "created" && (
               <p role="status" style={{ ...body, fontWeight: 700 }}>
                 Payment received. Your awards are unlocked.
+              </p>
+            )}
+            {state.server.status === "paid" && writing === "idle" && (
+              <p role="status" style={body}>
+                Writing your speeches… This takes about 20 seconds.
+              </p>
+            )}
+            {state.server.status === "paid" && writing === "failed" && (
+              <>
+                <p role="alert" style={body}>
+                  The speeches did not finish. Your payment is safe.
+                </p>
+                <button
+                  className="btn2"
+                  type="button"
+                  style={{ alignSelf: "flex-start" }}
+                  onClick={() => {
+                    setWriting("idle");
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  Try again
+                </button>
+              </>
+            )}
+            {state.server.status === "generated" && (
+              <p role="status" style={body}>
+                Your speeches and 5 moments are ready.
               </p>
             )}
             {state.local && (

@@ -26,6 +26,9 @@ type Deps struct {
 	Reports        ReportStore
 	Payments       PaymentStore
 	Checkout       CheckoutCreator
+	Generations    GenerateStore
+	Generator      Generating
+	ModelName      string
 
 	StripeWebhookSecret string
 }
@@ -34,6 +37,7 @@ func NewRouter(d Deps) http.Handler {
 	h := &authHandlers{Deps: d, secure: strings.HasPrefix(d.PublicAPIURL, "https://")}
 	rh := &reportHandlers{Deps: d}
 	ph := &paymentHandlers{Deps: d}
+	gh := &generateHandlers{Deps: d}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP) // nginx sends the real client address
@@ -59,6 +63,7 @@ func NewRouter(d Deps) http.Handler {
 		r.Post("/reports", rh.create)
 		r.Get("/reports/{id}", rh.get)
 		r.Post("/reports/{id}/checkout", ph.checkout)
+		r.Post("/reports/{id}/generate", gh.generate)
 	})
 	return r
 }
