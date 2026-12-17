@@ -1,3 +1,4 @@
+import { computeAwards } from "../stats/awards";
 import { parseChat } from "./parse";
 import { readChatFile } from "./readFile";
 import type { WorkerReply, WorkerRequest } from "./types";
@@ -12,9 +13,10 @@ worker.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const result = parseChat(read.text, (linesDone, linesTotal) =>
     reply({ kind: "progress", linesDone, linesTotal }),
   );
-  reply(
-    result.ok
-      ? { kind: "done", messages: result.messages }
-      : { kind: "failed", reason: result.reason },
-  );
+  if (!result.ok) return reply({ kind: "failed", reason: result.reason });
+  reply({
+    kind: "done",
+    messages: result.messages,
+    awards: computeAwards(result.messages),
+  });
 };
