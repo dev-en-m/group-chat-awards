@@ -178,3 +178,19 @@ a:hover {
     transition: none !important;
   }
 }
+
+/* Phone fixes for the canvas screens. Each canvas screen is drawn at 1440 pixels wide;
+   these rules keep the same look and change only what breaks at 390 pixels. */
+.page{width:100%;max-width:1280px;margin:0 auto;padding:16px clamp(16px,4vw,48px) 56px;box-sizing:border-box}
+.landing-cards{position:absolute;left:50%;top:96px;width:340px;height:520px;z-index:2}
+.landing-copy{margin-top:-88px}
+.count-label{width:220px}
+.drop-zone{min-height:440px}
+@media (max-width:900px){
+  .landing-cards{position:relative;left:auto;top:auto;margin:40px auto 0;transform:scale(.82);transform-origin:top center;height:440px}
+  .landing-copy{margin-top:24px}
+}
+@media (max-width:640px){
+  .count-label{width:auto}
+  .drop-zone{min-height:0;padding:28px 20px!important}
+}
