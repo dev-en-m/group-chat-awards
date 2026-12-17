@@ -171,3 +171,79 @@ func TestErrors(t *testing.T) {
 		t.Fatalf("host = %s, environment = %s", l.Host, l.Environment)
 	}
 }
+
+func TestDatasetCalls(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	if err := lf.EnsureDataset(t.Context(), "ds", "about"); err != nil {
+		t.Fatal(err)
+	}
+	if got.path != "/api/public/v2/datasets" || got.body["name"] != "ds" || got.body["description"] != "about" {
+		t.Fatalf("dataset call: %s %v", got.path, got.body)
+	}
+	if err := lf.UpsertDatasetItem(t.Context(), "ds", "item-1", map[string]any{"a": 1}, map[string]any{"messages": 5}); err != nil {
+		t.Fatal(err)
+	}
+	if got.path != "/api/public/dataset-items" || got.body["datasetName"] != "ds" || got.body["id"] != "item-1" || got.body["input"] == nil || got.body["metadata"] == nil {
+		t.Fatalf("item call: %s %v", got.path, got.body)
+	}
+}
+
+func TestScoreUsesTheGivenNameAndId(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	if err := lf.Score(t.Context(), TraceID("r1"), "run-1-item-1-latency", "latency_seconds", 2.5); err != nil {
+		t.Fatal(err)
+	}
+	if got.path != "/api/public/scores" || got.body["name"] != "latency_seconds" || got.body["value"] != 2.5 || got.body["id"] != "run-1-item-1-latency" || got.body["environment"] != "staging" {
+		t.Fatalf("score call: %s %v", got.path, got.body)
+	}
+}
+
+func TestExperimentAttributesLinkTheTraceToADatasetItem(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	in := info()
+	in.Experiment = &Experiment{ID: "run-1", Name: "run-1", DatasetID: "d1", ItemID: "item-1"}
+	lf.Generated(t.Context(), in)
+	list := spans(t, got.body)
+	for _, sp := range list {
+		a := attrs(sp)
+		if a["langfuse.experiment.id"] != "run-1" || a["langfuse.experiment.name"] != "run-1" || a["langfuse.experiment.dataset.id"] != "d1" || a["langfuse.experiment.item.id"] != "item-1" {
+			t.Errorf("span %v: %v", sp["name"], a)
+		}
+	}
+	if attrs(list[0])["langfuse.experiment.item.root_observation_id"] != list[0]["spanId"] {
+		t.Errorf("root observation id must be the span id: %v", attrs(list[0]))
+	}
+	lf.Generated(t.Context(), info())
+	if _, ok := attrs(spans(t, got.body)[0])["langfuse.experiment.id"]; ok {
+		t.Error("a normal trace must have no experiment attributes")
+	}
+}
+
+func TestDatasetID(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/public/v2/datasets/ds" || !strings.HasPrefix(r.Header.Get("Authorization"), "Basic ") {
+			w.WriteHeader(404)
+			return
+		}
+		w.Write([]byte(`{"id":"d1","name":"ds"}`))
+	}))
+	defer srv.Close()
+	lf := &Langfuse{Public: "a", Secret: "b", Host: srv.URL, HTTP: srv.Client()}
+	if id, err := lf.DatasetID(t.Context(), "ds"); err != nil || id != "d1" {
+		t.Fatalf("id = %q, err = %v", id, err)
+	}
+	if _, err := lf.DatasetID(t.Context(), "other"); err == nil {
+		t.Fatal("want an error for status 404")
+	}
+	if _, err := (&Langfuse{Host: "://bad", HTTP: http.DefaultClient}).DatasetID(t.Context(), "ds"); err == nil {
+		t.Fatal("want an error for a bad address")
+	}
+	if _, err := (&Langfuse{Host: "http://127.0.0.1:1", HTTP: &http.Client{Timeout: time.Second}}).DatasetID(t.Context(), "ds"); err == nil {
+		t.Fatal("want an error when Langfuse cannot be reached")
+	}
+	bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("not json")) }))
+	defer bad.Close()
+	if _, err := (&Langfuse{Host: bad.URL, HTTP: bad.Client()}).DatasetID(t.Context(), "ds"); err == nil {
+		t.Fatal("want an error for a body that is not JSON")
+	}
+}

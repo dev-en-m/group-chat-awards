@@ -1,0 +1,3296 @@
+[
+ {
+  "name": "sample-full",
+  "messages": 6230,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 6228,
+      "words": 26720,
+      "activeDays": 349,
+      "members": 8,
+      "busiestDay": "2026-06-07",
+      "busiestDayMessages": 45
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 1559
+       },
+       {
+        "name": "Member B",
+        "value": 1029
+       },
+       {
+        "name": "Member C",
+        "value": 800
+       },
+       {
+        "name": "Member D",
+        "value": 775
+       },
+       {
+        "name": "Member E",
+        "value": 703
+       },
+       {
+        "name": "Member F",
+        "value": 608
+       },
+       {
+        "name": "Member G",
+        "value": 504
+       },
+       {
+        "name": "Member H",
+        "value": 250
+       }
+      ],
+      "share": 0.25032113037893383
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 261,
+      "latest": "04:11"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member E",
+      "count": 391,
+      "rate": 0.5561877667140825
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 32
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 229
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member G",
+      "days": 40,
+      "from": 1780368840000,
+      "to": 1783866600000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "averageWords": 37,
+      "groupAverageWords": 5
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 253
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 330,
+      "topSender": "Member D",
+      "topSenderCount": 127
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        16,
+        21,
+        10,
+        0,
+        0,
+        0,
+        0,
+        23,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        766,
+        898
+       ],
+       [
+        271,
+        17,
+        11,
+        13,
+        0,
+        0,
+        0,
+        0,
+        25,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        170,
+        250,
+        193,
+        7,
+        0
+       ],
+       [
+        0,
+        9,
+        10,
+        11,
+        1,
+        0,
+        0,
+        0,
+        23,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        168,
+        218,
+        225,
+        8,
+        3
+       ],
+       [
+        0,
+        6,
+        7,
+        17,
+        1,
+        0,
+        0,
+        0,
+        20,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        160,
+        221,
+        209,
+        14,
+        0
+       ],
+       [
+        0,
+        6,
+        17,
+        8,
+        3,
+        0,
+        3,
+        0,
+        20,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        281,
+        198,
+        141,
+        0,
+        0
+       ],
+       [
+        0,
+        6,
+        12,
+        17,
+        0,
+        0,
+        0,
+        0,
+        23,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        142,
+        210,
+        233,
+        13,
+        0
+       ],
+       [
+        0,
+        23,
+        21,
+        10,
+        3,
+        0,
+        0,
+        0,
+        24,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        154,
+        305,
+        171,
+        9,
+        0
+       ]
+      ],
+      "weekday": 0,
+      "hour": 23,
+      "count": 898
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 4,
+     "author": "Member D",
+     "time": 1767275109,
+     "text": "where are you 🙏"
+    },
+    {
+     "id": 5,
+     "author": "Member E",
+     "time": 1767275169,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 25,
+     "author": "Member E",
+     "time": 1767368205,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 40,
+     "author": "Member E",
+     "time": 1767455533,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 46,
+     "author": "Member E",
+     "time": 1767456189,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 50,
+     "author": "Member E",
+     "time": 1767544593,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 52,
+     "author": "Member H",
+     "time": 1767544685,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 331,
+     "author": "Member A",
+     "time": 1768754744,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 738,
+     "author": "Member A",
+     "time": 1770568950,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 853,
+     "author": "Member A",
+     "time": 1771173382,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 1227,
+     "author": "Member D",
+     "time": 1772987656,
+     "text": "traffic is unreal today"
+    },
+    {
+     "id": 1341,
+     "author": "Member A",
+     "time": 1773502200,
+     "text": "OFFICIAL: Goa is happening. 14 to 17 May. Everyone send 6,000 by Friday."
+    },
+    {
+     "id": 1344,
+     "author": "Member B",
+     "time": 1773502260,
+     "text": "I will book the hotel"
+    },
+    {
+     "id": 1346,
+     "author": "Member E",
+     "time": 1773502290,
+     "text": "the last hotel Member B booked had no roof"
+    },
+    {
+     "id": 1877,
+     "author": "Member H",
+     "time": 1776013191,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2119,
+     "author": "Member A",
+     "time": 1777221577,
+     "text": "I am hungry"
+    },
+    {
+     "id": 2120,
+     "author": "Member H",
+     "time": 1777221727,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2428,
+     "author": "Member C",
+     "time": 1778720400,
+     "text": "we missed the train. all 8 of us. the train left with our bags"
+    },
+    {
+     "id": 2469,
+     "author": "Member E",
+     "time": 1779037079,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 2610,
+     "author": "Member H",
+     "time": 1779643788,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2823,
+     "author": "Member C",
+     "time": 1780850079,
+     "text": "who has the charger"
+    },
+    {
+     "id": 2859,
+     "author": "Member E",
+     "time": 1780856443,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 3305,
+     "author": "Member H",
+     "time": 1783269728,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 3443,
+     "author": "Member G",
+     "time": 1783866600,
+     "text": "hey guys what did I miss"
+    },
+    {
+     "id": 3446,
+     "author": "Member A",
+     "time": 1783866640,
+     "text": "Everything, Member G. You missed everything."
+    },
+    {
+     "id": 3460,
+     "author": "Member H",
+     "time": 1783876417,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 3932,
+     "author": "Member E",
+     "time": 1786293867,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 3940,
+     "author": "Member H",
+     "time": 1786295433,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 4215,
+     "author": "Member H",
+     "time": 1787504577,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 4338,
+     "author": "Member G",
+     "time": 1788109210,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 4470,
+     "author": "Member E",
+     "time": 1788717472,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 4683,
+     "author": "Member A",
+     "time": 1789922906,
+     "text": "send the plan"
+    },
+    {
+     "id": 5192,
+     "author": "Member A",
+     "time": 1792341321,
+     "text": "who has the charger"
+    },
+    {
+     "id": 5204,
+     "author": "Member E",
+     "time": 1792343452,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 5259,
+     "author": "Member D",
+     "time": 1792520100,
+     "text": "I cooked biryani for the first time and the fire alarm is now my biggest fan 😂"
+    },
+    {
+     "id": 5432,
+     "author": "Member H",
+     "time": 1793551076,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 5675,
+     "author": "Member A",
+     "time": 1794761379,
+     "text": "this is so true"
+    },
+    {
+     "id": 5680,
+     "author": "Member E",
+     "time": 1794762466,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 5994,
+     "author": "Member H",
+     "time": 1796139000,
+     "text": "next year we actually go to Goa. I made a spreadsheet. It has 4 tabs. Please read it this time"
+    }
+   ]
+  }
+ },
+ {
+  "name": "sample-first-3000",
+  "messages": 3000,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 2998,
+      "words": 12891,
+      "activeDays": 166,
+      "members": 8,
+      "busiestDay": "2026-06-07",
+      "busiestDayMessages": 45
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 759
+       },
+       {
+        "name": "Member B",
+        "value": 480
+       },
+       {
+        "name": "Member C",
+        "value": 381
+       },
+       {
+        "name": "Member D",
+        "value": 369
+       },
+       {
+        "name": "Member E",
+        "value": 351
+       },
+       {
+        "name": "Member F",
+        "value": 283
+       },
+       {
+        "name": "Member G",
+        "value": 253
+       },
+       {
+        "name": "Member H",
+        "value": 122
+       }
+      ],
+      "share": 0.25316877918612407
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 118,
+      "latest": "04:06"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member E",
+      "count": 184,
+      "rate": 0.5242165242165242
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 32
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 115
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "days": 7,
+      "from": 1769968733000,
+      "to": 1770649621000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "averageWords": 38,
+      "groupAverageWords": 5
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 120
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 158,
+      "topSender": "Member D",
+      "topSenderCount": 60
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        6,
+        3,
+        8,
+        0,
+        0,
+        0,
+        0,
+        11,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        367,
+        418
+       ],
+       [
+        151,
+        12,
+        7,
+        7,
+        0,
+        0,
+        0,
+        0,
+        13,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        116,
+        136,
+        67,
+        3,
+        0
+       ],
+       [
+        0,
+        5,
+        5,
+        5,
+        1,
+        0,
+        0,
+        0,
+        8,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        74,
+        123,
+        2,
+        0
+       ],
+       [
+        0,
+        0,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        11,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        54,
+        121,
+        82,
+        5,
+        0
+       ],
+       [
+        0,
+        3,
+        2,
+        2,
+        2,
+        0,
+        3,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        165,
+        66,
+        64,
+        0,
+        0
+       ],
+       [
+        0,
+        2,
+        4,
+        3,
+        0,
+        0,
+        0,
+        0,
+        11,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        76,
+        146,
+        13,
+        0
+       ],
+       [
+        0,
+        17,
+        10,
+        9,
+        0,
+        0,
+        0,
+        0,
+        14,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        49,
+        164,
+        91,
+        5,
+        0
+       ]
+      ],
+      "weekday": 0,
+      "hour": 23,
+      "count": 418
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 4,
+     "author": "Member D",
+     "time": 1767275109,
+     "text": "where are you 🙏"
+    },
+    {
+     "id": 5,
+     "author": "Member E",
+     "time": 1767275169,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 25,
+     "author": "Member E",
+     "time": 1767368205,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 40,
+     "author": "Member E",
+     "time": 1767455533,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 46,
+     "author": "Member E",
+     "time": 1767456189,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 50,
+     "author": "Member E",
+     "time": 1767544593,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 52,
+     "author": "Member H",
+     "time": 1767544685,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 58,
+     "author": "Member E",
+     "time": 1767545999,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 64,
+     "author": "Member E",
+     "time": 1767547214,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 85,
+     "author": "Member E",
+     "time": 1767550544,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 102,
+     "author": "Member E",
+     "time": 1767628145,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 331,
+     "author": "Member A",
+     "time": 1768754744,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 344,
+     "author": "Member H",
+     "time": 1768757109,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 501,
+     "author": "Member H",
+     "time": 1769362988,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 605,
+     "author": "Member E",
+     "time": 1769964616,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 738,
+     "author": "Member A",
+     "time": 1770568950,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 853,
+     "author": "Member A",
+     "time": 1771173382,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 1102,
+     "author": "Member G",
+     "time": 1772385344,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 1227,
+     "author": "Member D",
+     "time": 1772987656,
+     "text": "traffic is unreal today"
+    },
+    {
+     "id": 1251,
+     "author": "Member E",
+     "time": 1772992235,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 1341,
+     "author": "Member A",
+     "time": 1773502200,
+     "text": "OFFICIAL: Goa is happening. 14 to 17 May. Everyone send 6,000 by Friday."
+    },
+    {
+     "id": 1344,
+     "author": "Member B",
+     "time": 1773502260,
+     "text": "I will book the hotel"
+    },
+    {
+     "id": 1346,
+     "author": "Member E",
+     "time": 1773502290,
+     "text": "the last hotel Member B booked had no roof"
+    },
+    {
+     "id": 1361,
+     "author": "Member H",
+     "time": 1773594741,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1489,
+     "author": "Member E",
+     "time": 1774197857,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 1593,
+     "author": "Member D",
+     "time": 1774803465,
+     "text": "the match was crazy 🙏"
+    },
+    {
+     "id": 1740,
+     "author": "Member H",
+     "time": 1775409395,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1877,
+     "author": "Member H",
+     "time": 1776013191,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2119,
+     "author": "Member A",
+     "time": 1777221577,
+     "text": "I am hungry"
+    },
+    {
+     "id": 2120,
+     "author": "Member H",
+     "time": 1777221727,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2232,
+     "author": "Member A",
+     "time": 1777826909,
+     "text": "send the plan"
+    },
+    {
+     "id": 2428,
+     "author": "Member C",
+     "time": 1778720400,
+     "text": "we missed the train. all 8 of us. the train left with our bags"
+    },
+    {
+     "id": 2469,
+     "author": "Member E",
+     "time": 1779037079,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 2597,
+     "author": "Member E",
+     "time": 1779641472,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 2610,
+     "author": "Member H",
+     "time": 1779643788,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 2823,
+     "author": "Member C",
+     "time": 1780850079,
+     "text": "who has the charger"
+    },
+    {
+     "id": 2859,
+     "author": "Member E",
+     "time": 1780856443,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 2951,
+     "author": "Member B",
+     "time": 1781455433,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 2983,
+     "author": "Member H",
+     "time": 1781461220,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    }
+   ]
+  }
+ },
+ {
+  "name": "sample-first-1000",
+  "messages": 1000,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 998,
+      "words": 3862,
+      "activeDays": 53,
+      "members": 8,
+      "busiestDay": "2026-01-04",
+      "busiestDayMessages": 41
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 243
+       },
+       {
+        "name": "Member B",
+        "value": 159
+       },
+       {
+        "name": "Member C",
+        "value": 128
+       },
+       {
+        "name": "Member D",
+        "value": 123
+       },
+       {
+        "name": "Member E",
+        "value": 108
+       },
+       {
+        "name": "Member F",
+        "value": 107
+       },
+       {
+        "name": "Member G",
+        "value": 99
+       },
+       {
+        "name": "Member H",
+        "value": 31
+       }
+      ],
+      "share": 0.24348697394789579
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 36,
+      "latest": "03:55"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 58,
+      "rate": 0.453125
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 32
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member D",
+      "count": 37
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "days": 7,
+      "from": 1769968733000,
+      "to": 1770649621000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "averageWords": 6,
+      "groupAverageWords": 4
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 46
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 45,
+      "topSender": "Member E",
+      "topSenderCount": 15
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        129,
+        129
+       ],
+       [
+        49,
+        4,
+        5,
+        3,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        68,
+        16,
+        3,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20,
+        58,
+        14,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        19,
+        33,
+        34,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        53,
+        33,
+        10,
+        0,
+        0
+       ],
+       [
+        0,
+        2,
+        4,
+        3,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        24,
+        23,
+        55,
+        6,
+        0
+       ],
+       [
+        0,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        81,
+        22,
+        0,
+        0
+       ]
+      ],
+      "weekday": 0,
+      "hour": 22,
+      "count": 129
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 4,
+     "author": "Member E",
+     "time": 1767275109,
+     "text": "where are you 🙏"
+    },
+    {
+     "id": 5,
+     "author": "Member C",
+     "time": 1767275169,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 25,
+     "author": "Member C",
+     "time": 1767368205,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 40,
+     "author": "Member C",
+     "time": 1767455533,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 46,
+     "author": "Member C",
+     "time": 1767456189,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 50,
+     "author": "Member C",
+     "time": 1767544593,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 52,
+     "author": "Member H",
+     "time": 1767544685,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 58,
+     "author": "Member C",
+     "time": 1767545999,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 64,
+     "author": "Member C",
+     "time": 1767547214,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 85,
+     "author": "Member C",
+     "time": 1767550544,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 100,
+     "author": "Member H",
+     "time": 1767627699,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 102,
+     "author": "Member C",
+     "time": 1767628145,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 121,
+     "author": "Member C",
+     "time": 1767710942,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 140,
+     "author": "Member A",
+     "time": 1767879516,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 141,
+     "author": "Member C",
+     "time": 1767879791,
+     "text": "Member E's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 151,
+     "author": "Member C",
+     "time": 1767881554,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 188,
+     "author": "Member D",
+     "time": 1768150265,
+     "text": "who has the charger"
+    },
+    {
+     "id": 194,
+     "author": "Member C",
+     "time": 1768151945,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 232,
+     "author": "Member H",
+     "time": 1768227448,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 240,
+     "author": "Member F",
+     "time": 1768315768,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 296,
+     "author": "Member C",
+     "time": 1768579061,
+     "text": "I am hungry"
+    },
+    {
+     "id": 331,
+     "author": "Member A",
+     "time": 1768754744,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 344,
+     "author": "Member H",
+     "time": 1768757109,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 376,
+     "author": "Member H",
+     "time": 1768762663,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 462,
+     "author": "Member B",
+     "time": 1769265377,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 483,
+     "author": "Member C",
+     "time": 1769359517,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 501,
+     "author": "Member H",
+     "time": 1769362988,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 605,
+     "author": "Member C",
+     "time": 1769964616,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 624,
+     "author": "Member H",
+     "time": 1769968733,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 637,
+     "author": "Member C",
+     "time": 1769972224,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 735,
+     "author": "Member A",
+     "time": 1770568406,
+     "text": "who has the charger"
+    },
+    {
+     "id": 738,
+     "author": "Member A",
+     "time": 1770568950,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 853,
+     "author": "Member A",
+     "time": 1771173382,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 854,
+     "author": "Member H",
+     "time": 1771173495,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 905,
+     "author": "Member C",
+     "time": 1771251183,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 975,
+     "author": "Member F",
+     "time": 1771778415,
+     "text": "I am hungry"
+    },
+    {
+     "id": 984,
+     "author": "Member C",
+     "time": 1771780399,
+     "text": "the gym called. They want to know if I am alive"
+    }
+   ]
+  }
+ },
+ {
+  "name": "sample-middle-1500",
+  "messages": 1500,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 1500,
+      "words": 6959,
+      "activeDays": 86,
+      "members": 8,
+      "busiestDay": "2026-06-07",
+      "busiestDayMessages": 45
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 415
+       },
+       {
+        "name": "Member B",
+        "value": 252
+       },
+       {
+        "name": "Member C",
+        "value": 202
+       },
+       {
+        "name": "Member D",
+        "value": 197
+       },
+       {
+        "name": "Member E",
+        "value": 160
+       },
+       {
+        "name": "Member F",
+        "value": 129
+       },
+       {
+        "name": "Member G",
+        "value": 77
+       },
+       {
+        "name": "Member H",
+        "value": 68
+       }
+      ],
+      "share": 0.27666666666666667
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 65,
+      "latest": "04:06"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member E",
+      "count": 89,
+      "rate": 0.55625
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 33
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 63
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member G",
+      "days": 40,
+      "from": 1780368840000,
+      "to": 1783866600000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "averageWords": 40,
+      "groupAverageWords": 5
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 52
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 74,
+      "topSender": "Member D",
+      "topSenderCount": 31
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        10,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        7,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        186,
+        232
+       ],
+       [
+        78,
+        9,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        91,
+        33,
+        26,
+        0,
+        0
+       ],
+       [
+        0,
+        6,
+        5,
+        3,
+        0,
+        0,
+        0,
+        0,
+        8,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65,
+        25,
+        73,
+        2,
+        0
+       ],
+       [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        21,
+        43,
+        63,
+        5,
+        0
+       ],
+       [
+        0,
+        3,
+        3,
+        2,
+        2,
+        0,
+        3,
+        0,
+        5,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        40,
+        32,
+        69,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        51,
+        41,
+        0,
+        0
+       ],
+       [
+        0,
+        7,
+        2,
+        5,
+        0,
+        0,
+        0,
+        0,
+        8,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        61,
+        57,
+        0,
+        0
+       ]
+      ],
+      "weekday": 0,
+      "hour": 23,
+      "count": 232
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 1,
+     "author": "Member A",
+     "time": 1776619151,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 7,
+     "author": "Member E",
+     "time": 1776620531,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 28,
+     "author": "Member E",
+     "time": 1776696664,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 46,
+     "author": "Member E",
+     "time": 1776787523,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 63,
+     "author": "Member E",
+     "time": 1776872693,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 69,
+     "author": "Member E",
+     "time": 1776955810,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 101,
+     "author": "Member E",
+     "time": 1777131795,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 119,
+     "author": "Member A",
+     "time": 1777221577,
+     "text": "I am hungry"
+    },
+    {
+     "id": 120,
+     "author": "Member H",
+     "time": 1777221727,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 122,
+     "author": "Member E",
+     "time": 1777222240,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 165,
+     "author": "Member E",
+     "time": 1777297548,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 204,
+     "author": "Member A",
+     "time": 1777557879,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 224,
+     "author": "Member E",
+     "time": 1777737961,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 232,
+     "author": "Member A",
+     "time": 1777826909,
+     "text": "send the plan"
+    },
+    {
+     "id": 244,
+     "author": "Member E",
+     "time": 1777829641,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 357,
+     "author": "Member H",
+     "time": 1778431707,
+     "text": "let's go this weekend"
+    },
+    {
+     "id": 359,
+     "author": "Member H",
+     "time": 1778432509,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 428,
+     "author": "Member C",
+     "time": 1778720400,
+     "text": "we missed the train. all 8 of us. the train left with our bags"
+    },
+    {
+     "id": 469,
+     "author": "Member E",
+     "time": 1779037079,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 510,
+     "author": "Member B",
+     "time": 1779047640,
+     "text": "biryani at 3 am is a personality"
+    },
+    {
+     "id": 597,
+     "author": "Member E",
+     "time": 1779641472,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 610,
+     "author": "Member H",
+     "time": 1779643788,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 706,
+     "author": "Member D",
+     "time": 1780246439,
+     "text": "where are you"
+    },
+    {
+     "id": 715,
+     "author": "Member H",
+     "time": 1780248024,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 823,
+     "author": "Member C",
+     "time": 1780850079,
+     "text": "who has the charger"
+    },
+    {
+     "id": 859,
+     "author": "Member E",
+     "time": 1780856443,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 951,
+     "author": "Member B",
+     "time": 1781455433,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 983,
+     "author": "Member H",
+     "time": 1781461220,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1055,
+     "author": "Member A",
+     "time": 1782060579,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 1076,
+     "author": "Member H",
+     "time": 1782064045,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1195,
+     "author": "Member A",
+     "time": 1782665978,
+     "text": "traffic is unreal today"
+    },
+    {
+     "id": 1205,
+     "author": "Member E",
+     "time": 1782667862,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 1303,
+     "author": "Member E",
+     "time": 1783269541,
+     "text": "Goa plan status: still a plan"
+    },
+    {
+     "id": 1305,
+     "author": "Member H",
+     "time": 1783269728,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1443,
+     "author": "Member G",
+     "time": 1783866600,
+     "text": "hey guys what did I miss"
+    },
+    {
+     "id": 1446,
+     "author": "Member A",
+     "time": 1783866640,
+     "text": "Everything, Member G. You missed everything."
+    },
+    {
+     "id": 1449,
+     "author": "Member E",
+     "time": 1783874847,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 1460,
+     "author": "Member H",
+     "time": 1783876417,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    }
+   ]
+  }
+ },
+ {
+  "name": "sample-last-2000",
+  "messages": 2000,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 2000,
+      "words": 8181,
+      "activeDays": 115,
+      "members": 8,
+      "busiestDay": "2026-10-18",
+      "busiestDayMessages": 43
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 483
+       },
+       {
+        "name": "Member B",
+        "value": 331
+       },
+       {
+        "name": "Member C",
+        "value": 257
+       },
+       {
+        "name": "Member D",
+        "value": 250
+       },
+       {
+        "name": "Member E",
+        "value": 219
+       },
+       {
+        "name": "Member F",
+        "value": 211
+       },
+       {
+        "name": "Member G",
+        "value": 172
+       },
+       {
+        "name": "Member H",
+        "value": 77
+       }
+      ],
+      "share": 0.2415
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 85,
+      "latest": "04:01"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member E",
+      "count": 125,
+      "rate": 0.5707762557077626
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 32
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 65
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "days": 8,
+      "from": 1791133804000,
+      "to": 1791898932000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "averageWords": 32,
+      "groupAverageWords": 5
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 78
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 110,
+      "topSender": "Member D",
+      "topSenderCount": 44
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        3,
+        11,
+        2,
+        0,
+        0,
+        0,
+        0,
+        7,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        243,
+        310
+       ],
+       [
+        83,
+        4,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        9,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        79,
+        74,
+        4,
+        0
+       ],
+       [
+        0,
+        0,
+        3,
+        6,
+        0,
+        0,
+        0,
+        0,
+        8,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        36,
+        85,
+        72,
+        4,
+        3
+       ],
+       [
+        0,
+        3,
+        0,
+        10,
+        1,
+        0,
+        0,
+        0,
+        6,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        56,
+        79,
+        66,
+        3,
+        0
+       ],
+       [
+        0,
+        0,
+        6,
+        4,
+        1,
+        0,
+        0,
+        0,
+        8,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        68,
+        117,
+        23,
+        0,
+        0
+       ],
+       [
+        0,
+        3,
+        5,
+        9,
+        0,
+        0,
+        0,
+        0,
+        8,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        46,
+        94,
+        43,
+        0,
+        0
+       ],
+       [
+        0,
+        6,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        64,
+        62,
+        4,
+        0
+       ]
+      ],
+      "weekday": 0,
+      "hour": 23,
+      "count": 310
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 13,
+     "author": "Member E",
+     "time": 1787509346,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 24,
+     "author": "Member E",
+     "time": 1787586394,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 51,
+     "author": "Member E",
+     "time": 1787758930,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 62,
+     "author": "Member E",
+     "time": 1787843865,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 67,
+     "author": "Member E",
+     "time": 1787844631,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 70,
+     "author": "Member E",
+     "time": 1787844963,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 74,
+     "author": "Member E",
+     "time": 1787924849,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 81,
+     "author": "Member E",
+     "time": 1787925889,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 108,
+     "author": "Member G",
+     "time": 1788109210,
+     "text": "did anyone book the tickets"
+    },
+    {
+     "id": 120,
+     "author": "Member E",
+     "time": 1788111484,
+     "text": "Goa plan status: still a plan"
+    },
+    {
+     "id": 123,
+     "author": "Member H",
+     "time": 1788111802,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 126,
+     "author": "Member E",
+     "time": 1788112833,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 137,
+     "author": "Member E",
+     "time": 1788115162,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 181,
+     "author": "Member E",
+     "time": 1788448365,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 215,
+     "author": "Member E",
+     "time": 1788713428,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 240,
+     "author": "Member E",
+     "time": 1788717472,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 334,
+     "author": "Member F",
+     "time": 1789317948,
+     "text": "I can't today"
+    },
+    {
+     "id": 358,
+     "author": "Member H",
+     "time": 1789322463,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 453,
+     "author": "Member A",
+     "time": 1789922906,
+     "text": "send the plan"
+    },
+    {
+     "id": 454,
+     "author": "Member D",
+     "time": 1789923379,
+     "text": "who has the charger ❤️"
+    },
+    {
+     "id": 589,
+     "author": "Member A",
+     "time": 1790527234,
+     "text": "I can't today"
+    },
+    {
+     "id": 590,
+     "author": "Member E",
+     "time": 1790527565,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 840,
+     "author": "Member C",
+     "time": 1791736788,
+     "text": "this is so true"
+    },
+    {
+     "id": 853,
+     "author": "Member E",
+     "time": 1791739665,
+     "text": "Member D's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 962,
+     "author": "Member A",
+     "time": 1792341321,
+     "text": "who has the charger"
+    },
+    {
+     "id": 974,
+     "author": "Member E",
+     "time": 1792343452,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 1029,
+     "author": "Member D",
+     "time": 1792520100,
+     "text": "I cooked biryani for the first time and the fire alarm is now my biggest fan 😂"
+    },
+    {
+     "id": 1089,
+     "author": "Member D",
+     "time": 1792946987,
+     "text": "did anyone book the tickets 👀"
+    },
+    {
+     "id": 1202,
+     "author": "Member H",
+     "time": 1793551076,
+     "text": "who ate my samosa"
+    },
+    {
+     "id": 1234,
+     "author": "Member H",
+     "time": 1793557740,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1345,
+     "author": "Member H",
+     "time": 1794156426,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 1445,
+     "author": "Member A",
+     "time": 1794761379,
+     "text": "this is so true"
+    },
+    {
+     "id": 1450,
+     "author": "Member E",
+     "time": 1794762466,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 1589,
+     "author": "Member A",
+     "time": 1795366359,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 1604,
+     "author": "Member E",
+     "time": 1795368472,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 1710,
+     "author": "Member B",
+     "time": 1795971155,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 1720,
+     "author": "Member E",
+     "time": 1795973178,
+     "text": "Member C's plan has 3 steps and none of them is booking"
+    },
+    {
+     "id": 1764,
+     "author": "Member H",
+     "time": 1796139000,
+     "text": "next year we actually go to Goa. I made a spreadsheet. It has 4 tabs. Please read it this time"
+    },
+    {
+     "id": 1821,
+     "author": "Member G",
+     "time": 1796575949,
+     "text": "send the plan"
+    },
+    {
+     "id": 1955,
+     "author": "Member E",
+     "time": 1797184493,
+     "text": "my landlord texts me more than all of you"
+    }
+   ]
+  }
+ },
+ {
+  "name": "sample-first-300",
+  "messages": 300,
+  "payload": {
+   "members": [
+    "Member A",
+    "Member B",
+    "Member C",
+    "Member D",
+    "Member E",
+    "Member F",
+    "Member G",
+    "Member H"
+   ],
+   "stats": {
+    "yearInNumbers": {
+     "ok": true,
+     "value": {
+      "messages": 298,
+      "words": 1130,
+      "activeDays": 16,
+      "members": 8,
+      "busiestDay": "2026-01-04",
+      "busiestDayMessages": 41
+     }
+    },
+    "topTalker": {
+     "ok": true,
+     "value": {
+      "ranking": [
+       {
+        "name": "Member A",
+        "value": 76
+       },
+       {
+        "name": "Member B",
+        "value": 46
+       },
+       {
+        "name": "Member C",
+        "value": 40
+       },
+       {
+        "name": "Member D",
+        "value": 37
+       },
+       {
+        "name": "Member E",
+        "value": 35
+       },
+       {
+        "name": "Member F",
+        "value": 29
+       },
+       {
+        "name": "Member G",
+        "value": 26
+       },
+       {
+        "name": "Member H",
+        "value": 9
+       }
+      ],
+      "share": 0.2550335570469799
+     }
+    },
+    "nightOwl": {
+     "ok": true,
+     "value": {
+      "name": "Member B",
+      "count": 11,
+      "latest": "03:35"
+     }
+    },
+    "comedian": {
+     "ok": true,
+     "value": {
+      "name": "Member C",
+      "count": 21,
+      "rate": 0.525
+     }
+    },
+    "fastestReplier": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "medianSeconds": 31
+     }
+    },
+    "conversationStarter": {
+     "ok": true,
+     "value": {
+      "name": "Member D",
+      "count": 11
+     }
+    },
+    "ghost": {
+     "ok": true,
+     "value": {
+      "name": "Member H",
+      "days": 4,
+      "from": 1767627699000,
+      "to": 1768056184000
+     }
+    },
+    "essayWriter": {
+     "ok": true,
+     "value": {
+      "name": "Member A",
+      "averageWords": 3,
+      "groupAverageWords": 4
+     }
+    },
+    "voiceNoteChampion": {
+     "ok": true,
+     "value": {
+      "name": "Member F",
+      "count": 14
+     }
+    },
+    "emojiOfTheYear": {
+     "ok": true,
+     "value": {
+      "emoji": "😂",
+      "count": 18,
+      "topSender": "Member E",
+      "topSenderCount": 8
+     }
+    },
+    "peakHour": {
+     "ok": true,
+     "value": {
+      "grid": [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        36
+       ],
+       [
+        13,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
+        0,
+        15,
+        3,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        4,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        15,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        42,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        4,
+        3,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        21,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        10,
+        0,
+        0
+       ]
+      ],
+      "weekday": 4,
+      "hour": 19,
+      "count": 42
+     }
+    }
+   },
+   "candidates": [
+    {
+     "id": 4,
+     "author": "Member E",
+     "time": 1767275109,
+     "text": "where are you 🙏"
+    },
+    {
+     "id": 5,
+     "author": "Member C",
+     "time": 1767275169,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 25,
+     "author": "Member C",
+     "time": 1767368205,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 40,
+     "author": "Member C",
+     "time": 1767455533,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 46,
+     "author": "Member C",
+     "time": 1767456189,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 50,
+     "author": "Member C",
+     "time": 1767544593,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 52,
+     "author": "Member H",
+     "time": 1767544685,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 58,
+     "author": "Member C",
+     "time": 1767545999,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 64,
+     "author": "Member C",
+     "time": 1767547214,
+     "text": "my landlord texts me more than all of you"
+    },
+    {
+     "id": 85,
+     "author": "Member C",
+     "time": 1767550544,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 100,
+     "author": "Member H",
+     "time": 1767627699,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 102,
+     "author": "Member C",
+     "time": 1767628145,
+     "text": "I have 47 tabs open and all of them are recipes"
+    },
+    {
+     "id": 121,
+     "author": "Member C",
+     "time": 1767710942,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 140,
+     "author": "Member A",
+     "time": 1767879516,
+     "text": "the match was crazy"
+    },
+    {
+     "id": 141,
+     "author": "Member C",
+     "time": 1767879791,
+     "text": "Member E's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 151,
+     "author": "Member C",
+     "time": 1767881554,
+     "text": "the gym called. They want to know if I am alive"
+    },
+    {
+     "id": 160,
+     "author": "Member A",
+     "time": 1767970471,
+     "text": "where are you"
+    },
+    {
+     "id": 165,
+     "author": "Member E",
+     "time": 1767972146,
+     "text": "office is killing me"
+    },
+    {
+     "id": 171,
+     "author": "Member B",
+     "time": 1767990900,
+     "text": "biryani at 3 am is a personality"
+    },
+    {
+     "id": 176,
+     "author": "Member D",
+     "time": 1768055722,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 188,
+     "author": "Member D",
+     "time": 1768150265,
+     "text": "who has the charger"
+    },
+    {
+     "id": 194,
+     "author": "Member C",
+     "time": 1768151945,
+     "text": "my diet starts tomorrow, like every day since 2019"
+    },
+    {
+     "id": 223,
+     "author": "Member A",
+     "time": 1768225587,
+     "text": "on my way"
+    },
+    {
+     "id": 232,
+     "author": "Member H",
+     "time": 1768227448,
+     "text": "okay so here is my full thought on the Goa plan, because nobody reads the long messages: we book the train for Friday night, we share 2 rooms, Member B does not choose the hotel this time, and everyon"
+    },
+    {
+     "id": 240,
+     "author": "Member F",
+     "time": 1768315768,
+     "text": "chai at 5?"
+    },
+    {
+     "id": 243,
+     "author": "Member C",
+     "time": 1768316428,
+     "text": "I told my boss I was sick. He is in this group."
+    },
+    {
+     "id": 262,
+     "author": "Member A",
+     "time": 1768405181,
+     "text": "send the plan"
+    },
+    {
+     "id": 267,
+     "author": "Member C",
+     "time": 1768406439,
+     "text": "Member E's cooking set off the smoke alarm and the neighbours clapped"
+    },
+    {
+     "id": 279,
+     "author": "Member C",
+     "time": 1768484376,
+     "text": "send the plan"
+    },
+    {
+     "id": 287,
+     "author": "Member C",
+     "time": 1768486181,
+     "text": "Member E's cooking set off the smoke alarm and the neighbours clapped"
+    }
+   ]
+  }
+ }
+]
