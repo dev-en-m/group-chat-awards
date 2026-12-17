@@ -4,9 +4,12 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/dev-en-m/group-chat-awards/api/internal/auth"
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -20,12 +23,25 @@ type Deps struct {
 	FrontendOrigin string
 	PublicAPIURL   string
 	CookieDomain   string
+	Reports        ReportStore
 }
 
 func NewRouter(d Deps) http.Handler {
 	h := &authHandlers{Deps: d, secure: strings.HasPrefix(d.PublicAPIURL, "https://")}
+	rh := &reportHandlers{Deps: d}
 	r := chi.NewRouter()
-	// ... keep the same r.Use(...) lines, but use d.Log and d.FrontendOrigin ...
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP) // nginx sends the real client address
+	r.Use(requestLogger(d.Log))
+	r.Use(middleware.Recoverer)
+	r.Use(middleware.Timeout(60 * time.Second)) // room for the 20-second AI call plus 1 retry
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{d.FrontendOrigin}, // only our frontend, never "*"
+		AllowedMethods:   []string{"GET", "POST", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Content-Type"},
+		AllowCredentials: true, // the browser may send the session cookie
+		MaxAge:           300,
+	}))
 	r.Get("/healthz", health(d.DB))
 	r.Get("/auth/login", h.login)
 	r.Get("/auth/callback", h.callback)
@@ -33,6 +49,9 @@ func NewRouter(d Deps) http.Handler {
 	r.Route("/v1", func(r chi.Router) {
 		r.Use(h.requireUser) // everything under /v1 needs a signed-in user
 		r.Get("/me", h.me)
+		r.Get("/reports", rh.list)
+		r.Post("/reports", rh.create)
+		r.Get("/reports/{id}", rh.get)
 	})
 	return r
 }
