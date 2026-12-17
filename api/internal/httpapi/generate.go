@@ -140,8 +140,10 @@ func (h *generateHandlers) trace(ctx context.Context, id string, in generate.Inp
 			awards++
 		}
 	}
+	output, _ := json.Marshal(out)
 	info := telemetry.GenerationInfo{ReportID: id, Model: h.ModelName, PromptVersion: out.PromptVersion, Start: started, End: time.Now(),
-		Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates)}
+		Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates),
+		Input: generate.Messages(in), Output: string(output)}
 	go func(ctx context.Context) {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		defer cancel()

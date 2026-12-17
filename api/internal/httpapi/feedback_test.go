@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -38,7 +39,7 @@ func newTelemetryEnv() (genEnv, *fakeTelemetry) {
 	return genEnv{h, s, g, m, rep}, tel
 }
 
-func TestGenerateSendsATraceWithCountsOnly(t *testing.T) {
+func TestGenerateSendsATraceWithThePromptAndTheOutput(t *testing.T) {
 	e, tel := newTelemetryEnv()
 	e.row("r1", "paid", false)
 	if rec := call(e.h, e.s, "u1", "POST", "/v1/reports/r1/generate", ""); rec.Code != 200 {
@@ -46,7 +47,7 @@ func TestGenerateSendsATraceWithCountsOnly(t *testing.T) {
 	}
 	select {
 	case got := <-tel.generated:
-		if got.ReportID != "r1" || got.Model != "gpt-test" || got.Members != 2 || got.Awards != 1 || got.Candidates != 1 || len(got.Fallbacks) != 1 {
+		if got.ReportID != "r1" || got.Model != "gpt-test" || got.Members != 2 || got.Awards != 1 || got.Candidates != 1 || len(got.Fallbacks) != 1 || !strings.Contains(got.Input, `"role":"system"`) || !strings.Contains(got.Input, `candidates`) || !strings.Contains(got.Output, `"personality"`) {
 			t.Fatalf("info = %+v", got)
 		}
 	case <-time.After(time.Second):
