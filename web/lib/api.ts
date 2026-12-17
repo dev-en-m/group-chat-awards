@@ -72,3 +72,17 @@ export const generateReport = (id: string, result?: unknown) =>
     `/v1/reports/${encodeURIComponent(id)}/generate`,
     { method: "POST", body: JSON.stringify(result ? { result } : {}) },
   );
+
+export const createShare = (id: string, hiddenCards: string[]) =>
+  apiFetch<{ code: string; expiresAt: number }>(
+    `/v1/reports/${encodeURIComponent(id)}/share`,
+    { method: "POST", body: JSON.stringify({ hiddenCards }) },
+  );
+export const revokeShare = (id: string) =>
+  apiFetch<void>(`/v1/reports/${encodeURIComponent(id)}/share`, {
+    method: "DELETE",
+  });
+export const getShared = (code: string) =>
+  apiFetch<{ awards: unknown; result: unknown }>(
+    `/s/${encodeURIComponent(code)}`,
+  );

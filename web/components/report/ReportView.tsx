@@ -15,6 +15,8 @@ import {
   getMe,
   getReport,
   generateReport,
+  createShare,
+  revokeShare,
   endSession,
   type ServerReport,
 } from "@/lib/api";
@@ -27,7 +29,8 @@ import {
 } from "@/lib/payment/payment";
 import { SAMPLE_OUTPUT } from "@/lib/sample/output";
 import { setCurrentReport } from "@/lib/report/current";
-import { loadSaved, type SavedReport } from "@/lib/report/saved";
+import { loadSaved, saveHidden, type SavedReport } from "@/lib/report/saved";
+import { shareUrl } from "@/lib/share/link";
 
 type State =
   | { name: "loading" }
@@ -47,6 +50,9 @@ export function ReportView({ id }: { id: string }) {
   const [paying, setPaying] = useState<"idle" | "busy" | "failed">("idle");
   const [late, setLate] = useState(false);
   const [watching, setWatching] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState<string[] | null>(null);
+  const [link, setLink] = useState<"none" | "busy" | "failed" | string>("none");
+  const [copied, setCopied] = useState(false);
   const returned = useSearchParams().get("paid") === "1";
 
   useEffect(() => {
@@ -90,6 +96,32 @@ export function ReportView({ id }: { id: string }) {
       current = false;
     };
   }, [status, id, attempt, isSample]);
+
+  const hiddenNow =
+    hiddenIds ?? (state.name === "ready" ? (state.local?.hidden ?? []) : []);
+
+  async function makeLink() {
+    if (state.name !== "ready") return;
+    setLink("busy");
+    try {
+      const { code } = await createShare(id, hiddenNow);
+      const messages = state.local?.messages ?? [];
+      const book = codeNames(
+        messages
+          .filter((m) => m.author && m.type !== "system")
+          .map((m) => m.author!),
+      );
+      setLink(shareUrl(code, book));
+      setCopied(false);
+    } catch {
+      setLink("failed");
+    }
+  }
+
+  async function removeLink() {
+    await revokeShare(id);
+    setLink("none");
+  }
 
   async function pay() {
     setPaying("busy");
@@ -160,9 +192,22 @@ export function ReportView({ id }: { id: string }) {
         }}
       >
         <Header email={state.email} onSignOut={out} />
+        <button
+          className="btn2"
+          type="button"
+          onClick={() => setWatching(false)}
+          style={{ position: "fixed", left: 16, bottom: 16, zIndex: 20 }}
+        >
+          Back to my report
+        </button>
         <StoryPlayer
-          report={report}
+          report={{ ...report, hidden: hiddenNow as typeof report.hidden }}
           items={paidStory(report, server.result as ModelOutput, book)}
+          onHiddenChange={(ids) => {
+            setHiddenIds(ids);
+            setLink("none");
+            saveHidden(id, ids);
+          }}
         />
       </div>
     );
@@ -328,6 +373,88 @@ export function ReportView({ id }: { id: string }) {
                   <PlayIcon />
                   Watch all awards
                 </button>
+                <section
+                  className="glass"
+                  style={{
+                    maxWidth: 720,
+                    padding: 24,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12,
+                  }}
+                >
+                  <h2 className="d" style={{ margin: 0, fontSize: 28 }}>
+                    Share with your group
+                  </h2>
+                  <p style={body}>
+                    {hiddenNow.length} hidden{" "}
+                    {hiddenNow.length === 1 ? "card stays" : "cards stay"} off
+                    the link. The real names travel in the part of the link
+                    after the # sign. Our server never receives that part.
+                  </p>
+                  {link.startsWith("http") ? (
+                    <>
+                      <input
+                        readOnly
+                        value={link}
+                        aria-label="Share link"
+                        onFocus={(e) => e.currentTarget.select()}
+                        style={{
+                          font: "500 15px/1.4 var(--font-hanken), sans-serif",
+                          padding: "12px 14px",
+                          borderRadius: 12,
+                          border: "1px solid rgba(58,36,20,.25)",
+                          background: "#FFF6D6",
+                          color: "#3A2414",
+                          width: "100%",
+                        }}
+                      />
+                      <div
+                        style={{ display: "flex", gap: 12, flexWrap: "wrap" }}
+                      >
+                        <button
+                          className="btn"
+                          type="button"
+                          onClick={() =>
+                            navigator.clipboard
+                              .writeText(link)
+                              .then(() => setCopied(true))
+                          }
+                        >
+                          {copied ? "Copied" : "Copy link"}
+                        </button>
+                        <button
+                          className="btn2"
+                          type="button"
+                          onClick={removeLink}
+                        >
+                          Remove link
+                        </button>
+                      </div>
+                      <p style={{ ...body, fontSize: 14 }}>
+                        The link works for 30 days. Hide or show cards in the
+                        story, then create the link again.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="btn"
+                        type="button"
+                        onClick={makeLink}
+                        disabled={link === "busy"}
+                        style={{ alignSelf: "flex-start" }}
+                      >
+                        {link === "busy" ? "Creating…" : "Create share link"}
+                      </button>
+                      {link === "failed" && (
+                        <p role="alert" style={body}>
+                          We could not create the link. Try again.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </section>
               </>
             )}
             {state.local && (
