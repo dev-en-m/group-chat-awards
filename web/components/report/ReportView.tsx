@@ -5,6 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { PlayIcon } from "@/components/icons";
+import { StoryPlayer } from "@/components/story/StoryPlayer";
+import type { ModelOutput } from "@/lib/ai/types";
+import { codeNames } from "@/lib/privacy/names";
+import { paidStory } from "@/lib/story/paid";
+import type { Awards } from "@/lib/stats/types";
 import {
   ApiError,
   getMe,
@@ -41,6 +46,7 @@ export function ReportView({ id }: { id: string }) {
   const [country, setCountry] = useState<string | null>(null);
   const [paying, setPaying] = useState<"idle" | "busy" | "failed">("idle");
   const [late, setLate] = useState(false);
+  const [watching, setWatching] = useState(false);
   const returned = useSearchParams().get("paid") === "1";
 
   useEffect(() => {
@@ -130,6 +136,37 @@ export function ReportView({ id }: { id: string }) {
     font: "500 17px/1.5 var(--font-hanken), sans-serif",
     color: "#3A2414",
   } as const;
+  if (watching && state.name === "ready" && state.server.result) {
+    const { local, server } = state;
+    const messages = local?.messages ?? [];
+    const book = codeNames(
+      messages
+        .filter((m) => m.author && m.type !== "system")
+        .map((m) => m.author!),
+    );
+    const report = {
+      title: local?.title ?? null,
+      messages,
+      awards: local?.awards ?? (server.stats.awards as Awards),
+      hidden: [],
+    };
+    return (
+      <div
+        className="bg"
+        style={{
+          minHeight: "100dvh",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Header email={state.email} onSignOut={out} />
+        <StoryPlayer
+          report={report}
+          items={paidStory(report, server.result as ModelOutput, book)}
+        />
+      </div>
+    );
+  }
   return (
     <div
       className="bg"
@@ -276,9 +313,22 @@ export function ReportView({ id }: { id: string }) {
               </>
             )}
             {state.server.status === "generated" && (
-              <p role="status" style={body}>
-                Your speeches and 5 moments are ready.
-              </p>
+              <>
+                <p role="status" style={body}>
+                  Your speeches and 5 moments are ready.
+                  {!state.local &&
+                    " The real names are on the device that uploaded the chat, so you see codes here."}
+                </p>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => setWatching(true)}
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  <PlayIcon />
+                  Watch all awards
+                </button>
+              </>
             )}
             {state.local && (
               <button
