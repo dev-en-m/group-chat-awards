@@ -24,7 +24,7 @@ func fakeLangfuse(t *testing.T, status int) (*Langfuse, *seen) {
 		w.WriteHeader(status)
 	}))
 	t.Cleanup(srv.Close)
-	return &Langfuse{Public: "pk", Secret: "sk", Host: srv.URL, HTTP: srv.Client()}, got
+	return &Langfuse{Public: "pk", Secret: "sk", Host: srv.URL, Environment: "staging", HTTP: srv.Client()}, got
 }
 
 func info() GenerationInfo {
@@ -103,6 +103,20 @@ func TestGenerationCarriesThePromptAndTheOutput(t *testing.T) {
 	}
 }
 
+func TestEnvironmentTagIsOnEverySpanAndOnTheScore(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	lf.Generated(t.Context(), info())
+	for _, sp := range spans(t, got.body) {
+		if attrs(sp)["langfuse.environment"] != "staging" {
+			t.Errorf("span %v has no environment tag", sp["name"])
+		}
+	}
+	lf.Feedback(t.Context(), "r1", 1)
+	if got.body["environment"] != "staging" {
+		t.Errorf("score has no environment: %v", got.body)
+	}
+}
+
 func TestFeedbackSendsAScoreOnTheSameTrace(t *testing.T) {
 	lf, got := fakeLangfuse(t, 200)
 	if err := lf.Feedback(t.Context(), "r1", 1); err != nil {
@@ -130,7 +144,7 @@ func TestErrors(t *testing.T) {
 	if err := worse.Feedback(t.Context(), "r1", 0); err == nil {
 		t.Fatal("want an error for a bad address")
 	}
-	if l := New("a", "b", ""); l.Host != "https://cloud.langfuse.com" {
-		t.Fatalf("host = %s", l.Host)
+	if l := New("a", "b", "", ""); l.Host != "https://cloud.langfuse.com" || l.Environment != "development" {
+		t.Fatalf("host = %s, environment = %s", l.Host, l.Environment)
 	}
 }

@@ -67,7 +67,7 @@ func main() {
 		deps.ModelName = cfg.OpenAIModel
 	}
 	if cfg.LangfusePublicKey != "" && cfg.LangfuseSecretKey != "" {
-		deps.Telemetry = telemetry.New(cfg.LangfusePublicKey, cfg.LangfuseSecretKey, cfg.LangfuseHost)
+		deps.Telemetry = telemetry.New(cfg.LangfusePublicKey, cfg.LangfuseSecretKey, cfg.LangfuseHost, cfg.LangfuseEnv)
 	}
 	handler := httpapi.NewRouter(deps)
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
