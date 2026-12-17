@@ -46,6 +46,7 @@ type Output struct {
 	Speeches      map[string]string `json:"speeches"`
 	Moments       []Moment          `json:"moments"`
 	Personality   string            `json:"personality"`
+	Usage         Usage             `json:"-"`
 }
 
 func okLength(s string, max int) bool {
