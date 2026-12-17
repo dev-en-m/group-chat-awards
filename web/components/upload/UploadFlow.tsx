@@ -10,6 +10,7 @@ import { BackIcon, LockIcon } from "../../components/icons";
 import { DropZone, type UploadProblem } from "./DropZone";
 import { ExportSteps } from "./ExportSteps";
 import { Processing, type Counts } from "./Processing";
+import { groupName } from "@/lib/report/groupName";
 
 const MIN_MESSAGES = 50;
 const MIN_MEMBERS = 2;
@@ -72,8 +73,10 @@ export function UploadFlow({
       });
     setCurrentReport({
       source,
+      title: groupName(result.messages),
       messages: result.messages,
       awards: result.awards,
+      hidden: [],
     });
     const days = year.ok ? year.value.activeDays : 0;
     setPhase((p) =>
