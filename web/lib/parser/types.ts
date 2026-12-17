@@ -1,3 +1,5 @@
+import type { Awards } from "../stats/types";
+
 export type MessageType =
   | "text"
   | "media"
@@ -26,5 +28,5 @@ export type ParseResult =
 export type WorkerRequest = { file: File };
 export type WorkerReply =
   | { kind: "progress"; linesDone: number; linesTotal: number }
-  | { kind: "done"; messages: Message[] }
-  | { kind: "failed"; reason: FailureReason };
+  | { kind: "failed"; reason: FailureReason }
+  | { kind: "done"; messages: Message[]; awards: Awards }
