@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "jszip": "^3.10.2",
     "motion": "^15.0.3",
     "next": "16.5.2",
     "react": "19.3.1",
