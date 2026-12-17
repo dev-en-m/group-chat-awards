@@ -1,0 +1,53 @@
+# Decisions
+
+Short answers to "why is it like this?".
+
+## Privacy and data
+- The browser codes names (`Member A`, most active first). The server and the model never see a real name.
+- Text cleaning order: links, emails, names, mentions, phones. Text is cut to 200 characters after cleaning. At most 40 candidate messages.
+- All time columns are `bigint` Unix seconds. The browser uses milliseconds and converts before it sends.
+- The share link holds the code-to-name map after `#`, so the server never gets it.
+- One share link for each report. A new link revokes the old one. A link lasts 30 days.
+- The server removes hidden cards before it answers a share request. A hidden award becomes a skipped award.
+
+## Awards
+- Ties go to the highest value, then names A to Z.
+- Fastest replier needs at least 10 replies and uses the median.
+- A group of 2 skips Comedian and Ghost.
+- Emoji are counted as grapheme clusters (`Intl.Segmenter`).
+- Voice notes are found only in iPhone exports and in Android exports with media.
+- A chat with fewer than 50 messages or fewer than 2 people is "too small".
+
+## API
+- The HTTP package is `internal/httpapi` (not `internal/http`, to avoid a clash with `net/http`).
+- Handlers use a `Deps` struct, so tests pass fakes.
+- sqlc output is committed.
+- Request time limit is 60 seconds (room for a 20-second model call plus 1 retry).
+- No `pool_max_conns` in `DATABASE_URL`, because goose reads the same address and refuses it.
+- Sign-in uses a signed cookie with no sessions table. WorkOS also keeps a session, so sign-out ends both.
+- `return_to` may point only to the frontend or the API (no open redirect).
+
+## Payments
+- Stripe is called with plain HTTP and our own signature check. No SDK.
+- The price follows the buyer's country from `x-vercel-ip-country`: `IN` gives ₹99, all else $2.99. Stripe adaptive pricing is off, so the price stays what we set.
+- The webhook writes the event id, the payment and the `paid` status in one transaction. A repeated event changes nothing. A late event never moves `generated` back to `paid`.
+- An unknown report answers 200 (no retries for days). A database error answers 500 (Stripe retries).
+- The Stripe keys are optional at start. Checkout answers 503 until they are set.
+
+## Model
+- Provider: OpenAI with a strict JSON schema. The model name comes from `OPENAI_MODEL`.
+- The server checks every field alone. A template that holds the real numbers replaces a bad field.
+- A moderation check runs on the finished text. A flag or a moderation error gives all templates.
+- A user may generate for 10 reports each day (counted in Postgres).
+- A sample report sends the stored sample output to the server. The server checks it with the same code and never calls the model.
+- Prompt version `speeches-1` is stored with each result.
+
+## Frontend
+- Next.js is pinned to 16.5.2. Vitest is v5 with `@types/node` 22.
+- The report is kept in IndexedDB: key `pending` before sign-in, then `report:<id>`.
+- Pages stay alive with React `<Activity>`, so flows reset when hidden.
+- Image download is made in the browser with `html-to-image`. It has no watermark and is off for hidden cards.
+
+## Delivery
+- `main` is for releases only. Only `main` builds on Vercel.
+- Playwright smoke tests live in their own project, so they run alone.
