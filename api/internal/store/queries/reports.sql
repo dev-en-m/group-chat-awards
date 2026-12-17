@@ -11,3 +11,14 @@ FROM reports WHERE id = $1 AND user_id = $2;
 -- name: ListReportsForUser :many
 SELECT id, status, is_sample, created_at FROM reports
 WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50;
+
+-- name: GetReportForGenerate :one
+SELECT status, is_sample, stats, candidates FROM reports WHERE id = $1 AND user_id = $2;
+
+-- name: CountGeneratedSince :one
+SELECT count(*) FROM reports WHERE user_id = $1 AND generated_at >= $2;
+
+-- name: SaveReportResult :execrows
+UPDATE reports
+SET result = $3, prompt_version = $4, model = $5, status = 'generated', generated_at = $6
+WHERE id = $1 AND user_id = $2 AND status = 'paid';

@@ -20,6 +20,9 @@ type Config struct {
 
 	StripeSecretKey     string
 	StripeWebhookSecret string
+
+	OpenAIKey   string
+	OpenAIModel string
 }
 
 // Load collects every missing value, so one run shows all problems at once.
@@ -37,6 +40,9 @@ func Load() (Config, error) {
 
 		StripeSecretKey:     os.Getenv("STRIPE_SECRET_KEY"),
 		StripeWebhookSecret: os.Getenv("STRIPE_WEBHOOK_SECRET"),
+
+		OpenAIKey:   os.Getenv("OPENAI_API_KEY"),
+		OpenAIModel: getOr("OPENAI_MODEL", "gpt-4o-mini"),
 	}
 	var problems []error
 	for _, v := range []struct{ name, value string }{
