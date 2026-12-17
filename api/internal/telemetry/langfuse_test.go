@@ -88,14 +88,18 @@ func TestGeneratedWithoutFallbacksHasNoWarning(t *testing.T) {
 	}
 }
 
-func TestNoChatTextEverLeavesInATrace(t *testing.T) {
+func TestGenerationCarriesThePromptAndTheOutput(t *testing.T) {
 	lf, got := fakeLangfuse(t, 200)
-	lf.Generated(t.Context(), info())
-	raw, _ := json.Marshal(got.body)
-	for _, banned := range []string{`"text"`, `"author"`, "Member ", "candidates\":["} {
-		if strings.Contains(string(raw), banned) {
-			t.Errorf("a trace must hold counts only; found %q in %s", banned, raw)
-		}
+	in := info()
+	in.Input, in.Output = `[{"role":"user","content":"hello"}]`, `{"personality":"warm"}`
+	lf.Generated(t.Context(), in)
+	gen := attrs(spans(t, got.body)[1])
+	if gen["langfuse.observation.input"] != in.Input || gen["langfuse.observation.output"] != in.Output {
+		t.Errorf("input and output must be on the generation: %v", gen)
+	}
+	root := attrs(spans(t, got.body)[0])
+	if root["langfuse.trace.input"] != in.Input || root["langfuse.trace.output"] != in.Output {
+		t.Errorf("input and output must be on the trace: %v", root)
 	}
 }
 

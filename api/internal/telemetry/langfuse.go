@@ -35,6 +35,7 @@ type GenerationInfo struct {
 	Members       int
 	Awards        int
 	Candidates    int
+	Input, Output string
 }
 
 func hash(s string, n int) string {
@@ -64,6 +65,8 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 			str("gen_ai.request.model", i.Model),
 			str("langfuse.observation.level", level),
 			str("langfuse.observation.metadata.promptVersion", i.PromptVersion),
+			str("langfuse.observation.input", i.Input),
+			str("langfuse.observation.output", i.Output),
 		},
 		"events": []any{},
 	}
@@ -81,6 +84,8 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 		"startTimeUnixNano": nano(i.Start), "endTimeUnixNano": nano(i.End),
 		"attributes": []any{
 			str("langfuse.trace.name", "generate-report"),
+			str("langfuse.trace.input", i.Input),
+			str("langfuse.trace.output", i.Output),
 			str("langfuse.trace.metadata.promptVersion", i.PromptVersion),
 			str("langfuse.trace.metadata.members", strconv.Itoa(i.Members)),
 			str("langfuse.trace.metadata.awards", strconv.Itoa(i.Awards)),

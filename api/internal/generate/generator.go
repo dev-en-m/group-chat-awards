@@ -32,6 +32,11 @@ People are called by their codes, like "Member A". Use those codes exactly.
 Pick 5 moments of the year from the candidate messages and give each a short title and a one-line caption. Use each candidateId once.
 Write one short paragraph about the personality of the whole group.`
 
+func Messages(in Input) string {
+	data, _ := json.Marshal([]map[string]string{{"role": "system", "content": system}, {"role": "user", "content": prompt(in)}})
+	return string(data)
+}
+
 func prompt(in Input) string {
 	awards := map[string]any{}
 	for _, k := range in.awardKeys() {
