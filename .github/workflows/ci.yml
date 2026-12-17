@@ -2,6 +2,7 @@ name: ci
 on:
   pull_request:
     branches: [develop, main]
+  workflow_call:
 
 jobs:
   api:
