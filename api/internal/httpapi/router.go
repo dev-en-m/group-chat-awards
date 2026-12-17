@@ -29,6 +29,7 @@ type Deps struct {
 	Generations    GenerateStore
 	Generator      Generating
 	Shares         ShareStore
+	Telemetry      Telemetry
 	ModelName      string
 
 	StripeWebhookSecret string
@@ -67,6 +68,7 @@ func NewRouter(d Deps) http.Handler {
 		r.Get("/reports/{id}", rh.get)
 		r.Post("/reports/{id}/checkout", ph.checkout)
 		r.Post("/reports/{id}/generate", gh.generate)
+		r.Post("/reports/{id}/feedback", gh.feedback)
 		r.Post("/reports/{id}/share", sh.create)
 		r.Delete("/reports/{id}/share", sh.revoke)
 	})
