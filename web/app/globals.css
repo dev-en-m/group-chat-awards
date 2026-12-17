@@ -1,26 +1,180 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Shared styles, copied from the design canvas. Fonts come from next/font (layout.tsx). */
+body {
+  margin: 0;
+  font-family: var(--font-hanken), sans-serif;
+  color: #0b0b0c;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+a {
+  color: #3a2414;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+a:hover {
+  color: #0b0b0c;
+}
+.d {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+.s {
+  font-family: var(--font-instrument), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+.bg {
+  background: linear-gradient(
+    180deg,
+    #fff6d6 0%,
+    #ffe7a8 40%,
+    #fdba74 76%,
+    #f97316 100%
+  );
+}
+.giant {
+  background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: #0b0b0c;
+  color: #fff6d6;
+  font:
+    600 16px/1 var(--font-hanken),
+    sans-serif;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 14px 28px -14px rgba(58, 36, 20, 0.7);
+  box-sizing: border-box;
+}
+.btn:hover {
+  background: #2b1a0d;
+  color: #fff6d6;
+}
+.btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: rgba(255, 246, 214, 0.78);
+  color: #0b0b0c;
+  font:
+    600 16px/1 var(--font-hanken),
+    sans-serif;
+  text-decoration: none;
+  border: 1px solid rgba(58, 36, 20, 0.16);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.btn2:hover {
+  background: #fff6d6;
+  color: #0b0b0c;
+}
+.glass {
+  background: rgba(255, 246, 214, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 28px;
+  box-shadow: 0 30px 60px -32px rgba(120, 53, 15, 0.55);
+  backdrop-filter: blur(14px);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: transparent;
+  font:
+    500 15px/1.25 var(--font-hanken),
+    sans-serif;
+  color: #0b0b0c;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.row:hover {
+  background: rgba(255, 246, 214, 0.7);
+}
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #fff6d6;
+  border: 1px solid rgba(58, 36, 20, 0.22);
+  font:
+    600 13px/1 var(--font-hanken),
+    sans-serif;
+  color: #3a2414;
+  box-sizing: border-box;
+}
+.zone {
+  position: absolute;
+  top: 56px;
+  bottom: 0;
+  width: 50%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+  display: block;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.75;
   }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
