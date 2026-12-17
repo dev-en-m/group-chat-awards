@@ -20,3 +20,5 @@ web/out/
 .DS_Store
 .idea/
 .vscode/
+web/lib/parser/fixtures/real/
+data/

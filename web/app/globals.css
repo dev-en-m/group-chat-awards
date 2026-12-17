@@ -178,3 +178,166 @@ a:hover {
     transition: none !important;
   }
 }
+
+/* Phone fixes for the canvas screens. Each canvas screen is drawn at 1440 pixels wide;
+   these rules keep the same look and change only what breaks at 390 pixels. */
+.page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 4vw, 48px) 56px;
+  box-sizing: border-box;
+}
+.landing-cards {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  width: 340px;
+  height: 520px;
+  z-index: 2;
+}
+.landing-copy {
+  margin-top: -88px;
+}
+.count-label {
+  width: 220px;
+}
+.drop-zone {
+  min-height: 440px;
+}
+@media (max-width: 900px) {
+  .landing-cards {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 40px auto 0;
+    transform: scale(0.82);
+    transform-origin: top center;
+    height: 440px;
+  }
+  .landing-copy {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .count-label {
+    width: auto;
+  }
+  .drop-zone {
+    min-height: 0;
+    padding: 28px 20px !important;
+  }
+}
+
+/* The story player. Desktop: the list, the card and the side panel, as on the canvas.
+   Phone: the card fills the screen, and the side panel sits under it. */
+.story {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 8px clamp(12px, 4vw, 48px) 48px;
+  box-sizing: border-box;
+}
+.story-list,
+.story-side {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.story-stage {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+}
+.story-card {
+  position: relative;
+  width: 414px;
+  height: 736px;
+  border-radius: 32px;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex: none;
+  box-shadow: 0 40px 80px -40px rgba(58, 36, 20, 0.8);
+}
+@media (max-width: 900px) {
+  .story {
+    gap: 16px;
+    padding-top: 0;
+  }
+  .story-list,
+  .story-arrow,
+  .story-keys {
+    display: none !important;
+  }
+  .story-stage {
+    width: 100%;
+    justify-content: center;
+  }
+  .story-card {
+    width: min(414px, 100%);
+    height: min(736px, calc(100dvh - 128px));
+  }
+  .story-side {
+    width: min(414px, 100%);
+  }
+}
+
+/* Paywall and consent (Case 11). Desktop: content left, glass panel right, as on the canvas.
+   Phone: the panel goes under the content, and the big titles get smaller. */
+.split {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+}
+.split-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.split-side {
+  flex: 1 1 340px;
+  padding: 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.title-xl {
+  margin: 0;
+  font-size: clamp(52px, 7vw, 92px);
+}
+.locked-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.two-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .split {
+    gap: 24px;
+  }
+  .split-side {
+    padding: 24px 20px;
+    margin-top: 0 !important;
+  }
+  .locked-grid,
+  .two-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .two-cards {
+    grid-template-columns: 1fr;
+  }
+}

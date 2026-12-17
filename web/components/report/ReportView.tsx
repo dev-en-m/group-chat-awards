@@ -1,0 +1,251 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Header } from "@/components/Header";
+import { PlayIcon } from "@/components/icons";
+import {
+  ApiError,
+  getMe,
+  getReport,
+  endSession,
+  type ServerReport,
+} from "@/lib/api";
+import { loginUrl } from "@/lib/config";
+import {
+  getCountry,
+  priceLabel,
+  startCheckout,
+  waitForPaid,
+} from "@/lib/payment/payment";
+import { setCurrentReport } from "@/lib/report/current";
+import { loadSaved, type SavedReport } from "@/lib/report/saved";
+
+type State =
+  | { name: "loading" }
+  | {
+      name: "ready";
+      email: string;
+      server: ServerReport;
+      local: SavedReport | undefined;
+    }
+  | { name: "problem"; text: string; signIn?: boolean };
+
+// One saved report. The server copy has codes only; the names come from this browser, if it has them.
+export function ReportView({ id }: { id: string }) {
+  const router = useRouter();
+  const [state, setState] = useState<State>({ name: "loading" });
+  const [country, setCountry] = useState<string | null>(null);
+  const [paying, setPaying] = useState<"idle" | "busy" | "failed">("idle");
+  const [late, setLate] = useState(false);
+  const returned = useSearchParams().get("paid") === "1";
+
+  useEffect(() => {
+    getCountry().then(setCountry);
+  }, []);
+
+  const waiting = !returned ? "idle" : late ? "late" : "waiting";
+  const status = state.name === "ready" ? state.server.status : null;
+  useEffect(() => {
+    if (!returned || status !== "created") return;
+    const stop = new AbortController();
+    waitForPaid(() => getReport(id), {
+      tries: 30,
+      delayMs: 2000,
+      signal: stop.signal,
+    })
+      .then(async (done) => {
+        if (stop.signal.aborted) return;
+        if (!done) return setLate(true);
+        const server = await getReport(id);
+        setState((old) => (old.name === "ready" ? { ...old, server } : old));
+      })
+      .catch(() => setLate(true));
+    return () => stop.abort();
+  }, [returned, status, id]);
+
+  async function pay() {
+    setPaying("busy");
+    try {
+      window.location.assign(await startCheckout(id, country));
+    } catch {
+      setPaying("failed");
+    }
+  }
+
+  useEffect(() => {
+    Promise.all([getMe(), getReport(id), loadSaved(id)])
+      .then(([me, server, local]) =>
+        setState({ name: "ready", email: me.email, server, local }),
+      )
+      .catch((e) => {
+        if (e instanceof ApiError && e.status === 401)
+          setState({
+            name: "problem",
+            text: "Sign in to open this report.",
+            signIn: true,
+          });
+        else if (e instanceof ApiError && e.status === 404)
+          setState({ name: "problem", text: "This report was not found." });
+        else
+          setState({
+            name: "problem",
+            text: "Something went wrong. Try again.",
+          });
+      });
+  }, [id]);
+
+  async function out() {
+    await endSession();
+  }
+
+  function watch(local: SavedReport) {
+    setCurrentReport(local);
+    router.push("/awards");
+  }
+
+  const body = {
+    margin: 0,
+    font: "500 17px/1.5 var(--font-hanken), sans-serif",
+    color: "#3A2414",
+  } as const;
+  return (
+    <div
+      className="bg"
+      style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
+    >
+      <Header
+        email={state.name === "ready" ? state.email : null}
+        onSignOut={out}
+      />
+      <main
+        className="page"
+        style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}
+      >
+        {state.name === "loading" && (
+          <p role="status" style={body}>
+            Opening your report…
+          </p>
+        )}
+        {state.name === "problem" && (
+          <>
+            <p role="alert" style={body}>
+              {state.text}
+            </p>
+            {state.signIn ? (
+              <a
+                className="btn"
+                href={loginUrl(`/report/${id}`)}
+                style={{ alignSelf: "flex-start" }}
+              >
+                Sign in
+              </a>
+            ) : (
+              <Link
+                className="btn"
+                href="/overview"
+                style={{ alignSelf: "flex-start" }}
+              >
+                My reports
+              </Link>
+            )}
+          </>
+        )}
+        {state.name === "ready" && (
+          <>
+            <div
+              style={{
+                font: "700 12px/1 var(--font-hanken), sans-serif",
+                letterSpacing: ".1em",
+                textTransform: "uppercase",
+                color: "#6B4A2E",
+              }}
+            >
+              Report saved · {state.server.sample ? "sample chat" : "your chat"}
+            </div>
+            <h1
+              className="d title-xl"
+              style={{ fontSize: "clamp(52px, 6.5vw, 84px)" }}
+            >
+              Your awards are waiting
+            </h1>
+            <section
+              className="glass"
+              style={{
+                maxWidth: 720,
+                padding: 24,
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+              }}
+            >
+              <h2 className="d" style={{ margin: 0, fontSize: 28 }}>
+                What our server has
+              </h2>
+              <p style={body}>
+                Only codes: {state.server.stats.members.slice(0, 6).join(", ")}
+                {state.server.stats.members.length > 6
+                  ? ` and ${state.server.stats.members.length - 6} more`
+                  : ""}
+                .
+              </p>
+              <p style={body}>
+                {state.local
+                  ? "The real names are in this browser only."
+                  : "The real names are on the device that uploaded the chat, not here."}
+              </p>
+            </section>
+            {state.server.status === "created" && waiting === "idle" && (
+              <>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={pay}
+                  disabled={paying === "busy"}
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  {paying === "busy"
+                    ? "Opening checkout…"
+                    : `Pay ${priceLabel(country)} to unlock all awards`}
+                </button>
+                {paying === "failed" && (
+                  <p role="alert" style={body}>
+                    We could not open the checkout. Try again.
+                  </p>
+                )}
+              </>
+            )}
+            {state.server.status === "created" && waiting === "waiting" && (
+              <p role="status" style={body}>
+                Confirming your payment… This takes a few seconds.
+              </p>
+            )}
+            {state.server.status === "created" && waiting === "late" && (
+              <p role="status" style={body}>
+                We have not heard from the payment provider yet. Reload this
+                page in a minute. You will not be charged twice.
+              </p>
+            )}
+            {state.server.status !== "created" && (
+              <p role="status" style={{ ...body, fontWeight: 700 }}>
+                Payment received. Your awards are unlocked.
+              </p>
+            )}
+            {state.local && (
+              <button
+                className="btn2"
+                type="button"
+                onClick={() => watch(state.local!)}
+                style={{ alignSelf: "flex-start" }}
+              >
+                <PlayIcon />
+                Watch the free awards again
+              </button>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

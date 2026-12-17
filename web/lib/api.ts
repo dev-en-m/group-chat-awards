@@ -33,4 +33,36 @@ export async function apiFetch<T>(
 
 export type Me = { id: string; email: string };
 export const getMe = () => apiFetch<Me>("/v1/me");
-export const signOut = () => apiFetch<void>("/auth/logout", { method: "POST" });
+export const signOut = () =>
+  apiFetch<{ logoutUrl?: string } | undefined>("/auth/logout", {
+    method: "POST",
+  });
+
+// endSession signs the user out here and at WorkOS. The API answers with the WorkOS logout address;
+// the browser goes there, and WorkOS sends it back to our home page.
+export async function endSession() {
+  const res = await signOut();
+  window.location.assign(res?.logoutUrl ?? "/");
+}
+
+export type ReportSummary = {
+  id: string;
+  status: "created" | "paid" | "generated";
+  sample: boolean;
+  createdAt: number; // Unix seconds
+};
+export type ServerReport = ReportSummary & {
+  stats: { members: string[]; awards: unknown };
+  result: unknown;
+  paidAt: number | null;
+};
+
+export const createReport = (body: unknown) =>
+  apiFetch<ReportSummary>("/v1/reports", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+export const listReports = () =>
+  apiFetch<{ reports: ReportSummary[] }>("/v1/reports");
+export const getReport = (id: string) =>
+  apiFetch<ServerReport>(`/v1/reports/${encodeURIComponent(id)}`);
