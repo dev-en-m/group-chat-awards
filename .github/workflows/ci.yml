@@ -30,9 +30,9 @@ jobs:
           go-version-file: api/go.mod # one source of truth for the Go version
           cache-dependency-path: api/go.sum
       - run: go vet ./...
-      - run: go test ./...
       - name: Migrations apply on a clean database
         run: go run -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@latest -dir internal/store/migrations postgres "$DATABASE_URL" up
+      - run: go test ./...
 
   web:
     runs-on: ubuntu-latest
