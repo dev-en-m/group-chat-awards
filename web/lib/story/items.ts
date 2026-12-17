@@ -35,6 +35,12 @@ export type StoryItem =
       stat: string;
       statLabel: string;
       speech: string;
+    })
+  | (Base & { type: "moment"; caption: string; quote: string })
+  | (Base & {
+      type: "final";
+      personality: string;
+      certificates: { title: string; winner: string }[];
     });
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -97,13 +103,11 @@ export function freeStory(report: CurrentReport): StoryItem[] {
       type: "rank",
       winner: v.ranking[0].name,
       speech: freeSpeech.topTalker(v),
-      ranks: v.ranking
-        .slice(0, 8)
-        .map((x) => ({
-          name: x.name,
-          count: fmt(x.value),
-          w: Math.round((x.value / top) * 100),
-        })),
+      ranks: v.ranking.slice(0, 8).map((x) => ({
+        name: x.name,
+        count: fmt(x.value),
+        w: Math.round((x.value / top) * 100),
+      })),
     });
   }
   const owl = awards.nightOwl;
