@@ -59,6 +59,7 @@ func main() {
 		deps.Payments = store.NewPayments(db)
 	}
 	deps.Generations = store.NewGenerations(db)
+	deps.Shares = store.NewShares(db)
 	if cfg.OpenAIKey != "" {
 		client := generate.NewOpenAI(cfg.OpenAIKey, cfg.OpenAIModel)
 		deps.Generator = &generate.Generator{LLM: client, Mod: client, Timeout: 20 * time.Second}
