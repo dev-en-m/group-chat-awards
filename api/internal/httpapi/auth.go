@@ -13,7 +13,10 @@ import (
 	"github.com/dev-en-m/group-chat-awards/api/internal/auth"
 )
 
-const stateCookie = "awards_auth_state"
+const (
+	stateCookie    = "awards_auth_state"
+	providerCookie = "awards_workos_session" // the WorkOS session id, kept only to end that session at sign-out
+)
 
 type UserStore interface {
 	Upsert(ctx context.Context, workosUserID, email string) (string, error)
@@ -63,14 +66,34 @@ func (h *authHandlers) callback(w http.ResponseWriter, r *http.Request) {
 	value, expires := h.Sessions.Sign(userID)
 	http.SetCookie(w, &http.Cookie{Name: auth.SessionCookie, Value: value, Path: "/", Domain: h.CookieDomain,
 		Expires: expires, HttpOnly: true, Secure: h.secure, SameSite: http.SameSiteLaxMode})
+	if identity.SessionID != "" {
+		http.SetCookie(w, &http.Cookie{Name: providerCookie, Value: identity.SessionID, Path: "/", Domain: h.CookieDomain,
+			Expires: expires, HttpOnly: true, Secure: h.secure, SameSite: http.SameSiteLaxMode})
+	}
 	returnTo, _ := base64.RawURLEncoding.DecodeString(encodedReturnTo)
 	http.Redirect(w, r, h.safeReturnTo(string(returnTo)), http.StatusFound)
 }
 
+// logout deletes our cookies. If we know the WorkOS session, it also answers with the WorkOS logout
+// address, and the browser goes there, so the session ends at WorkOS too. Without that step,
+// the next "Sign in" would skip the sign-in screen and log the same person in again.
 func (h *authHandlers) logout(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{Name: auth.SessionCookie, Path: "/", Domain: h.CookieDomain,
+	logoutURL := ""
+	if c, err := r.Cookie(providerCookie); err == nil && c.Value != "" {
+		logoutURL = h.Provider.LogoutURL(c.Value, h.FrontendOrigin)
+	}
+	h.clearCookie(w, auth.SessionCookie)
+	h.clearCookie(w, providerCookie)
+	if logoutURL == "" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"logoutUrl": logoutURL})
+}
+
+func (h *authHandlers) clearCookie(w http.ResponseWriter, name string) {
+	http.SetCookie(w, &http.Cookie{Name: name, Path: "/", Domain: h.CookieDomain,
 		MaxAge: -1, HttpOnly: true, Secure: h.secure, SameSite: http.SameSiteLaxMode})
-	w.WriteHeader(http.StatusNoContent)
 }
 
 type userIDKey struct{}
