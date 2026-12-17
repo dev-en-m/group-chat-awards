@@ -17,6 +17,7 @@ import (
 	"github.com/dev-en-m/group-chat-awards/api/internal/httpapi"
 	"github.com/dev-en-m/group-chat-awards/api/internal/store"
 	"github.com/dev-en-m/group-chat-awards/api/internal/stripe"
+	"github.com/dev-en-m/group-chat-awards/api/internal/telemetry"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -64,6 +65,9 @@ func main() {
 		client := generate.NewOpenAI(cfg.OpenAIKey, cfg.OpenAIModel)
 		deps.Generator = &generate.Generator{LLM: client, Mod: client, Timeout: 20 * time.Second}
 		deps.ModelName = cfg.OpenAIModel
+	}
+	if cfg.LangfusePublicKey != "" && cfg.LangfuseSecretKey != "" {
+		deps.Telemetry = telemetry.New(cfg.LangfusePublicKey, cfg.LangfuseSecretKey, cfg.LangfuseHost, cfg.LangfuseEnv)
 	}
 	handler := httpapi.NewRouter(deps)
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: handler, ReadHeaderTimeout: 5 * time.Second}

@@ -42,6 +42,15 @@ Short answers to "why is it like this?".
 - A sample report sends the stored sample output to the server. The server checks it with the same code and never calls the model.
 - Prompt version `speeches-1` is stored with each result.
 
+## Observability
+- Langfuse gets traces through its OpenTelemetry endpoint and scores through its scores endpoint, with plain HTTP and no SDK. Langfuse Cloud shut down the old ingestion events for traces on 16 November 2026.
+- A trace holds counts, the model name, the prompt version and the fallback list. It also holds the full prompt and the final output, so we can debug a bad speech.
+- This makes Langfuse a second company that sees coded chat text, next to OpenAI. The text is already coded, so it holds no real name. Langfuse must be on the privacy page.
+- The trace id comes from a hash of the report id, so a thumbs score finds its trace without a new database column.
+- Each trace and each score carries an environment tag from `LANGFUSE_ENVIRONMENT`. Local uses `development`. The server uses `production`. Langfuse filters by this tag, so one project is enough.
+- A stored sample output is not traced, because no model ran.
+- Telemetry runs in the background and never changes the answer. Without keys it does nothing.
+
 ## Frontend
 - Next.js is pinned to 16.5.2. Vitest is v5 with `@types/node` 22.
 - The report is kept in IndexedDB: key `pending` before sign-in, then `report:<id>`.

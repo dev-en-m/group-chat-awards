@@ -17,6 +17,7 @@ import {
   generateReport,
   createShare,
   revokeShare,
+  sendFeedback,
   endSession,
   type ServerReport,
 } from "@/lib/api";
@@ -53,6 +54,7 @@ export function ReportView({ id }: { id: string }) {
   const [hiddenIds, setHiddenIds] = useState<string[] | null>(null);
   const [link, setLink] = useState<"none" | "busy" | "failed" | string>("none");
   const [copied, setCopied] = useState(false);
+  const [rated, setRated] = useState<"none" | "sent">("none");
   const returned = useSearchParams().get("paid") === "1";
 
   useEffect(() => {
@@ -364,6 +366,40 @@ export function ReportView({ id }: { id: string }) {
                   {!state.local &&
                     " The real names are on the device that uploaded the chat, so you see codes here."}
                 </p>
+                <div
+                  role="group"
+                  aria-label="Rate the speeches"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  {rated === "sent" ? (
+                    <span style={body}>Thanks for the feedback.</span>
+                  ) : (
+                    <>
+                      <span style={body}>Were the speeches funny?</span>
+                      {([1, 0] as const).map((value) => (
+                        <button
+                          key={value}
+                          className="btn2"
+                          type="button"
+                          aria-label={value ? "Thumbs up" : "Thumbs down"}
+                          onClick={() => {
+                            setRated("sent");
+                            sendFeedback(id, value).catch(() =>
+                              setRated("none"),
+                            );
+                          }}
+                        >
+                          {value ? "👍" : "👎"}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </div>
                 <button
                   className="btn"
                   type="button"

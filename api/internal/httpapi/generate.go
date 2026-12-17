@@ -6,9 +6,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/dev-en-m/group-chat-awards/api/internal/generate"
 	"github.com/dev-en-m/group-chat-awards/api/internal/store"
+	"github.com/dev-en-m/group-chat-awards/api/internal/telemetry"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -22,6 +24,11 @@ type GenerateStore interface {
 
 type Generating interface {
 	Generate(ctx context.Context, in generate.Input) (generate.Output, []string)
+}
+
+type Telemetry interface {
+	Generated(ctx context.Context, i telemetry.GenerationInfo) error
+	Feedback(ctx context.Context, reportID string, value int) error
 }
 
 type generateHandlers struct{ Deps }
@@ -77,8 +84,10 @@ func (h *generateHandlers) generate(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusServiceUnavailable, "speeches are not set up")
 			return
 		}
+		started := time.Now()
 		out, fallbacks = h.Generator.Generate(r.Context(), in)
 		model = h.ModelName
+		h.trace(r.Context(), id, in, out, fallbacks, started)
 	}
 	result, _ := json.Marshal(out)
 	saved, err := h.Generations.Save(r.Context(), userID, id, result, out.PromptVersion, model)
@@ -119,4 +128,66 @@ func inputFrom(row store.ForGenerate) (generate.Input, error) {
 	}
 	in.Members, in.Awards = stats.Members, stats.Awards
 	return in, nil
+}
+
+func (h *generateHandlers) trace(ctx context.Context, id string, in generate.Input, out generate.Output, fallbacks []string, started time.Time) {
+	if h.Telemetry == nil {
+		return
+	}
+	awards := 0
+	for _, a := range in.Awards {
+		if a.OK {
+			awards++
+		}
+	}
+	output, _ := json.Marshal(out)
+	info := telemetry.GenerationInfo{ReportID: id, Model: h.ModelName, PromptVersion: out.PromptVersion, Start: started, End: time.Now(),
+		Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates),
+		Input: generate.Messages(in), Output: string(output)}
+	go func(ctx context.Context) {
+		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		if err := h.Telemetry.Generated(ctx, info); err != nil {
+			h.Log.Warn("telemetry: generated", "error", err)
+		}
+	}(context.WithoutCancel(ctx))
+}
+
+func (h *generateHandlers) feedback(w http.ResponseWriter, r *http.Request) {
+	if h.Generations == nil {
+		writeError(w, http.StatusServiceUnavailable, "feedback is not set up")
+		return
+	}
+	var body struct {
+		Value int `json:"value"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<10)).Decode(&body); err != nil || (body.Value != 0 && body.Value != 1) {
+		writeError(w, http.StatusBadRequest, "value must be 0 or 1")
+		return
+	}
+	id := chi.URLParam(r, "id")
+	row, err := h.Generations.Load(r.Context(), userIDFrom(r.Context()), id)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "report not found")
+		return
+	}
+	if err != nil {
+		h.Log.Error("feedback: load", "error", err)
+		writeError(w, http.StatusInternalServerError, "server error")
+		return
+	}
+	if row.Status != "generated" {
+		writeError(w, http.StatusConflict, "no speeches to rate yet")
+		return
+	}
+	if h.Telemetry != nil {
+		go func(ctx context.Context) {
+			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+			defer cancel()
+			if err := h.Telemetry.Feedback(ctx, id, body.Value); err != nil {
+				h.Log.Warn("telemetry: feedback", "error", err)
+			}
+		}(context.WithoutCancel(r.Context()))
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
