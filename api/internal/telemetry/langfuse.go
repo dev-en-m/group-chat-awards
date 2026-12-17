@@ -13,17 +13,21 @@ import (
 )
 
 type Langfuse struct {
-	Public string
-	Secret string
-	Host   string
-	HTTP   *http.Client
+	Public      string
+	Secret      string
+	Host        string
+	Environment string
+	HTTP        *http.Client
 }
 
-func New(public, secret, host string) *Langfuse {
+func New(public, secret, host, environment string) *Langfuse {
 	if host == "" {
 		host = "https://cloud.langfuse.com"
 	}
-	return &Langfuse{Public: public, Secret: secret, Host: host, HTTP: &http.Client{Timeout: 5 * time.Second}}
+	if environment == "" {
+		environment = "development"
+	}
+	return &Langfuse{Public: public, Secret: secret, Host: host, Environment: environment, HTTP: &http.Client{Timeout: 5 * time.Second}}
 }
 
 type GenerationInfo struct {
@@ -63,6 +67,7 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 		"attributes": []any{
 			str("langfuse.observation.type", "generation"),
 			str("gen_ai.request.model", i.Model),
+			str("langfuse.environment", l.Environment),
 			str("langfuse.observation.level", level),
 			str("langfuse.observation.metadata.promptVersion", i.PromptVersion),
 			str("langfuse.observation.input", i.Input),
@@ -83,6 +88,7 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 		"traceId": traceID(i.ReportID), "spanId": root, "name": "generate-report", "kind": 1,
 		"startTimeUnixNano": nano(i.Start), "endTimeUnixNano": nano(i.End),
 		"attributes": []any{
+			str("langfuse.environment", l.Environment),
 			str("langfuse.trace.name", "generate-report"),
 			str("langfuse.trace.input", i.Input),
 			str("langfuse.trace.output", i.Output),
@@ -101,7 +107,7 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 
 func (l *Langfuse) Feedback(ctx context.Context, reportID string, value int) error {
 	return l.post(ctx, "/api/public/scores", map[string]any{
-		"id": "feedback-" + reportID, "traceId": traceID(reportID), "name": "thumbs", "value": value, "dataType": "NUMERIC",
+		"id": "feedback-" + reportID, "traceId": traceID(reportID), "name": "thumbs", "value": value, "environment": l.Environment, "dataType": "NUMERIC",
 	}, nil)
 }
 

@@ -47,6 +47,7 @@ Short answers to "why is it like this?".
 - A trace holds counts, the model name, the prompt version and the fallback list. It also holds the full prompt and the final output, so we can debug a bad speech.
 - This makes Langfuse a second company that sees coded chat text, next to OpenAI. The text is already coded, so it holds no real name. Langfuse must be on the privacy page.
 - The trace id comes from a hash of the report id, so a thumbs score finds its trace without a new database column.
+- Each trace and each score carries an environment tag from `LANGFUSE_ENVIRONMENT`. Local uses `development`. The server uses `production`. Langfuse filters by this tag, so one project is enough.
 - A stored sample output is not traced, because no model ran.
 - Telemetry runs in the background and never changes the answer. Without keys it does nothing.
 

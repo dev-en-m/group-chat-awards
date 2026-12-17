@@ -27,6 +27,7 @@ type Config struct {
 	LangfusePublicKey string
 	LangfuseSecretKey string
 	LangfuseHost      string
+	LangfuseEnv       string
 }
 
 // Load collects every missing value, so one run shows all problems at once.
@@ -51,6 +52,7 @@ func Load() (Config, error) {
 		LangfusePublicKey: os.Getenv("LANGFUSE_PUBLIC_KEY"),
 		LangfuseSecretKey: os.Getenv("LANGFUSE_SECRET_KEY"),
 		LangfuseHost:      os.Getenv("LANGFUSE_HOST"),
+		LangfuseEnv:       os.Getenv("LANGFUSE_ENVIRONMENT"),
 	}
 	var problems []error
 	for _, v := range []struct{ name, value string }{
