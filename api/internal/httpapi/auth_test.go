@@ -115,3 +115,26 @@ func TestLoginBlocksOpenRedirect(t *testing.T) {
 		t.Fatalf("redirect = %q, want the frontend", got)
 	}
 }
+
+func TestMeNeedsValidSession(t *testing.T) {
+	h, _, s := newTestRouter()
+	good, _ := s.Sign("id-1")
+	for _, tc := range []struct {
+		name, cookie string
+		want         int
+	}{
+		{"no cookie", "", http.StatusUnauthorized},
+		{"tampered", good + "x", http.StatusUnauthorized},
+		{"valid", good, http.StatusOK},
+	} {
+		req := httptest.NewRequest("GET", "/v1/me", nil)
+		if tc.cookie != "" {
+			req.AddCookie(&http.Cookie{Name: auth.SessionCookie, Value: tc.cookie})
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Errorf("%s: status %d, want %d", tc.name, rec.Code, tc.want)
+		}
+	}
+}
