@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { PlayIcon } from "@/components/icons";
@@ -13,6 +13,12 @@ import {
   type ServerReport,
 } from "@/lib/api";
 import { loginUrl } from "@/lib/config";
+import {
+  getCountry,
+  priceLabel,
+  startCheckout,
+  waitForPaid,
+} from "@/lib/payment/payment";
 import { setCurrentReport } from "@/lib/report/current";
 import { loadSaved, type SavedReport } from "@/lib/report/saved";
 
@@ -30,6 +36,43 @@ type State =
 export function ReportView({ id }: { id: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ name: "loading" });
+  const [country, setCountry] = useState<string | null>(null);
+  const [paying, setPaying] = useState<"idle" | "busy" | "failed">("idle");
+  const [late, setLate] = useState(false);
+  const returned = useSearchParams().get("paid") === "1";
+
+  useEffect(() => {
+    getCountry().then(setCountry);
+  }, []);
+
+  const waiting = !returned ? "idle" : late ? "late" : "waiting";
+  const status = state.name === "ready" ? state.server.status : null;
+  useEffect(() => {
+    if (!returned || status !== "created") return;
+    const stop = new AbortController();
+    waitForPaid(() => getReport(id), {
+      tries: 30,
+      delayMs: 2000,
+      signal: stop.signal,
+    })
+      .then(async (done) => {
+        if (stop.signal.aborted) return;
+        if (!done) return setLate(true);
+        const server = await getReport(id);
+        setState((old) => (old.name === "ready" ? { ...old, server } : old));
+      })
+      .catch(() => setLate(true));
+    return () => stop.abort();
+  }, [returned, status, id]);
+
+  async function pay() {
+    setPaying("busy");
+    try {
+      window.location.assign(await startCheckout(id, country));
+    } catch {
+      setPaying("failed");
+    }
+  }
 
   useEffect(() => {
     Promise.all([getMe(), getReport(id), loadSaved(id)])
@@ -153,7 +196,42 @@ export function ReportView({ id }: { id: string }) {
                   : "The real names are on the device that uploaded the chat, not here."}
               </p>
             </section>
-            <p style={body}>Next step: pay ₹99 to unlock all awards.</p>
+            {state.server.status === "created" && waiting === "idle" && (
+              <>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={pay}
+                  disabled={paying === "busy"}
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  {paying === "busy"
+                    ? "Opening checkout…"
+                    : `Pay ${priceLabel(country)} to unlock all awards`}
+                </button>
+                {paying === "failed" && (
+                  <p role="alert" style={body}>
+                    We could not open the checkout. Try again.
+                  </p>
+                )}
+              </>
+            )}
+            {state.server.status === "created" && waiting === "waiting" && (
+              <p role="status" style={body}>
+                Confirming your payment… This takes a few seconds.
+              </p>
+            )}
+            {state.server.status === "created" && waiting === "late" && (
+              <p role="status" style={body}>
+                We have not heard from the payment provider yet. Reload this
+                page in a minute. You will not be charged twice.
+              </p>
+            )}
+            {state.server.status !== "created" && (
+              <p role="status" style={{ ...body, fontWeight: 700 }}>
+                Payment received. Your awards are unlocked.
+              </p>
+            )}
             {state.local && (
               <button
                 className="btn2"
