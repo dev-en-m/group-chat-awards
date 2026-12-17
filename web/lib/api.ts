@@ -66,3 +66,9 @@ export const listReports = () =>
   apiFetch<{ reports: ReportSummary[] }>("/v1/reports");
 export const getReport = (id: string) =>
   apiFetch<ServerReport>(`/v1/reports/${encodeURIComponent(id)}`);
+
+export const generateReport = (id: string, result?: unknown) =>
+  apiFetch<{ result: unknown; fallbacks: number }>(
+    `/v1/reports/${encodeURIComponent(id)}/generate`,
+    { method: "POST", body: JSON.stringify(result ? { result } : {}) },
+  );

@@ -67,3 +67,24 @@ describe("endSession", () => {
     expect(assign).toHaveBeenCalledWith("/");
   });
 });
+
+describe("generateReport", () => {
+  it("posts the stored sample output only when one is given", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () =>
+        json({ result: { personality: "p" }, fallbacks: 0 }, 200),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    const { generateReport } = await import("./api");
+    await generateReport("r1");
+    await generateReport("r2", { personality: "stored" });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8080/v1/reports/r1/generate",
+    );
+    expect(fetchMock.mock.calls[0][1].body).toBe("{}");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      result: { personality: "stored" },
+    });
+  });
+});
