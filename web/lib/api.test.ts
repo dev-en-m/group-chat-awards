@@ -88,3 +88,20 @@ describe("generateReport", () => {
     });
   });
 });
+
+describe("sendFeedback", () => {
+  it("posts 1 for a thumbs up and 0 for a thumbs down", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { sendFeedback } = await import("./api");
+    await sendFeedback("r1", 1);
+    await sendFeedback("r1", 0);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "http://localhost:8080/v1/reports/r1/feedback",
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ value: 1 });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ value: 0 });
+  });
+});
