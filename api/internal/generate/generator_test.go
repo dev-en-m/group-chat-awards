@@ -19,14 +19,14 @@ type fakeLLM struct {
 	prompt  string
 }
 
-func (f *fakeLLM) Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, error) {
+func (f *fakeLLM) Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, Usage, error) {
 	i := f.calls
 	f.calls++
 	f.prompt = system + user
 	if i < len(f.errs) && f.errs[i] != nil {
-		return "", f.errs[i]
+		return "", Usage{}, f.errs[i]
 	}
-	return f.answers[i], nil
+	return f.answers[i], Usage{Input: 10, Output: 5}, nil
 }
 
 type fakeMod struct {
@@ -42,6 +42,9 @@ func TestGenerateUsesAGoodAnswer(t *testing.T) {
 	out, fb := g.Generate(t.Context(), input())
 	if out.Speeches["topTalker"] != "Member A talks a lot. 1,559 messages." || len(fb) != 0 || llm.calls != 1 {
 		t.Fatalf("out = %+v, fb = %v, calls = %d", out, fb, llm.calls)
+	}
+	if out.Usage != (Usage{Input: 10, Output: 5}) {
+		t.Fatalf("usage = %v", out.Usage)
 	}
 	if strings.Contains(llm.prompt, "Goa is official") == false || strings.Contains(llm.prompt, "ghost") {
 		t.Fatalf("the prompt must hold the candidates and skip the awards that were skipped: %s", llm.prompt)
@@ -91,16 +94,19 @@ func TestOpenAIClient(t *testing.T) {
 		body, _ := io.ReadAll(r.Body)
 		if strings.HasSuffix(r.URL.Path, "/chat/completions") {
 			json.Unmarshal(body, &chatBody)
-			w.Write([]byte(`{"choices":[{"message":{"content":"{\"a\":1}"}}]}`))
+			w.Write([]byte(`{"choices":[{"message":{"content":"{\"a\":1}"}}],"usage":{"prompt_tokens":7,"completion_tokens":3}}`))
 			return
 		}
 		w.Write([]byte(`{"results":[{"flagged":true}]}`))
 	}))
 	defer srv.Close()
 	c := &OpenAI{Key: "k", BaseURL: srv.URL, HTTP: srv.Client(), Model: "m"}
-	got, err := c.Complete(t.Context(), "sys", "usr", json.RawMessage(`{"type":"object"}`))
+	got, used, err := c.Complete(t.Context(), "sys", "usr", json.RawMessage(`{"type":"object"}`))
 	if err != nil || got != `{"a":1}` {
 		t.Fatalf("got = %q, err = %v", got, err)
+	}
+	if used != (Usage{Input: 7, Output: 3}) {
+		t.Fatalf("usage = %v", used)
 	}
 	rf := chatBody["response_format"].(map[string]any)
 	if chatBody["model"] != "m" || rf["type"] != "json_schema" {
@@ -121,20 +127,20 @@ func TestOpenAIErrors(t *testing.T) {
 		w.Write([]byte(`{"error":{"message":"slow down"}}`))
 	}))
 	c := &OpenAI{Key: "k", BaseURL: bad.URL, HTTP: bad.Client(), Model: "m"}
-	if _, err := c.Complete(t.Context(), "s", "u", nil); err == nil {
+	if _, _, err := c.Complete(t.Context(), "s", "u", nil); err == nil {
 		t.Fatal("want an error for status 429")
 	}
 	if _, err := c.Flagged(t.Context(), "x"); err == nil {
 		t.Fatal("want an error for status 429")
 	}
 	bad.Close()
-	if _, err := c.Complete(t.Context(), "s", "u", nil); err == nil {
+	if _, _, err := c.Complete(t.Context(), "s", "u", nil); err == nil {
 		t.Fatal("want an error when the server is gone")
 	}
 	empty := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"choices":[],"results":[]}`)) }))
 	defer empty.Close()
 	c2 := &OpenAI{Key: "k", BaseURL: empty.URL, HTTP: empty.Client(), Model: "m"}
-	if _, err := c2.Complete(t.Context(), "s", "u", nil); err == nil {
+	if _, _, err := c2.Complete(t.Context(), "s", "u", nil); err == nil {
 		t.Fatal("want an error for no choices")
 	}
 	if _, err := c2.Flagged(t.Context(), "x"); err == nil {
