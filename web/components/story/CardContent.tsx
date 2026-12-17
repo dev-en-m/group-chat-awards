@@ -215,6 +215,62 @@ export function CardContent({ item }: { item: StoryItem }) {
         <p style={{ ...speech, marginTop: 20, fontSize: 17 }}>{item.speech}</p>
       </>
     );
+  if (item.type === "moment")
+    return (
+      <>
+        {title}
+        <p style={{ ...speech, marginTop: 28, fontSize: 22 }}>{item.caption}</p>
+        {item.quote && (
+          <p
+            className="s"
+            style={{
+              margin: "24px 0 0",
+              fontSize: 20,
+              color: sand,
+              borderLeft: `3px solid ${orange}`,
+              paddingLeft: 14,
+              overflowWrap: "anywhere",
+            }}
+          >
+            {item.quote}
+          </p>
+        )}
+      </>
+    );
+  if (item.type === "final")
+    return (
+      <>
+        {title}
+        <p style={{ ...speech, marginTop: 18, fontSize: 17 }}>
+          {item.personality}
+        </p>
+        <ul
+          style={{
+            listStyle: "none",
+            margin: "18px 0 0",
+            padding: 0,
+            display: "grid",
+            gap: 6,
+            font: "500 15px/1.3 var(--font-hanken), sans-serif",
+            color: cream,
+          }}
+        >
+          {item.certificates.map((c) => (
+            <li
+              key={c.title}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <span style={{ color: sand }}>{c.title}</span>
+              <span style={{ color: orange, ...oneLine }}>{c.winner}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
   return (
     <>
       {title}

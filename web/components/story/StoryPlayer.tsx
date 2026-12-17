@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { AwardKey } from "@/lib/awards/meta";
 import { SITE_DOMAIN } from "@/lib/config";
 import { setHidden, type CurrentReport } from "@/lib/report/current";
-import { freeStory, lockedTitles } from "@/lib/story/items";
+import { freeStory, lockedTitles, type StoryItem } from "@/lib/story/items";
 import { ArrowIcon, BackIcon, EyeOffIcon, LockIcon } from "../icons";
 import { CardContent } from "./CardContent";
 
@@ -14,15 +14,25 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 // The free story player, copied from the canvas (3.4): tap the right half or press → or Space for the next card,
 // the left half or ← to go back. After the last free card comes "That was the free part".
-export function StoryPlayer({ report }: { report: CurrentReport }) {
-  const items = freeStory(report);
+export function StoryPlayer({
+  report,
+  items: given,
+}: {
+  report: Pick<CurrentReport, "title" | "awards" | "hidden"> &
+    Partial<CurrentReport>;
+  items?: StoryItem[];
+}) {
+  const paid = given !== undefined;
+  const items = given ?? freeStory(report as CurrentReport);
+  const locked = paid ? [] : lockedTitles(report as CurrentReport);
   const [i, setI] = useState(0);
   const [end, setEnd] = useState(false);
   const [hidden, setHiddenState] = useState<string[]>(report.hidden);
 
   const item = items[i];
   const isHidden = hidden.includes(item.id);
-  const next = () => (i < items.length - 1 ? setI(i + 1) : setEnd(true));
+  const next = () =>
+    i < items.length - 1 ? setI(i + 1) : paid ? undefined : setEnd(true);
   const prev = () => (end ? setEnd(false) : setI(Math.max(0, i - 1)));
   const toggleHide = () => {
     const nextHidden = isHidden
@@ -115,18 +125,20 @@ export function StoryPlayer({ report }: { report: CurrentReport }) {
               margin: "8px 0",
             }}
           />
-          <div
-            style={{
-              font: "700 12px/1 var(--font-hanken), sans-serif",
-              letterSpacing: ".1em",
-              textTransform: "uppercase",
-              color: "#6B4A2E",
-              padding: "6px 14px",
-            }}
-          >
-            Locked
-          </div>
-          {lockedTitles(report).map((t) => (
+          {locked.length > 0 && (
+            <div
+              style={{
+                font: "700 12px/1 var(--font-hanken), sans-serif",
+                letterSpacing: ".1em",
+                textTransform: "uppercase",
+                color: "#6B4A2E",
+                padding: "6px 14px",
+              }}
+            >
+              Locked
+            </div>
+          )}
+          {locked.map((t) => (
             <Link
               key={t}
               className="row"
@@ -342,8 +354,8 @@ export function StoryPlayer({ report }: { report: CurrentReport }) {
                     color: "#E8D3AE",
                   }}
                 >
-                  {lockedTitles(report).length} more awards are ready, with
-                  speeches and 5 moments of the year.
+                  {locked.length} more awards are ready, with speeches and 5
+                  moments of the year.
                 </p>
                 <Link
                   className="btn"
@@ -409,10 +421,12 @@ export function StoryPlayer({ report }: { report: CurrentReport }) {
                 : "Hidden cards never appear on your share link."}
             </p>
           </div>
-          <Link className="btn" href="/paywall" style={{ width: "100%" }}>
-            <LockIcon />
-            Unlock all awards
-          </Link>
+          {!paid && (
+            <Link className="btn" href="/paywall" style={{ width: "100%" }}>
+              <LockIcon />
+              Unlock all awards
+            </Link>
+          )}
           <div
             className="story-keys"
             style={{
