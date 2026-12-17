@@ -15,6 +15,7 @@ import (
 	"github.com/dev-en-m/group-chat-awards/api/internal/config"
 	"github.com/dev-en-m/group-chat-awards/api/internal/httpapi"
 	"github.com/dev-en-m/group-chat-awards/api/internal/store"
+	"github.com/dev-en-m/group-chat-awards/api/internal/stripe"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -39,7 +40,7 @@ func main() {
 	}
 	defer db.Close()
 
-	handler := httpapi.NewRouter(httpapi.Deps{
+	deps := httpapi.Deps{
 		Log:            log,
 		DB:             db,
 		Users:          store.NewUsers(db),
@@ -49,7 +50,14 @@ func main() {
 		FrontendOrigin: cfg.FrontendOrigin,
 		PublicAPIURL:   cfg.PublicAPIURL,
 		CookieDomain:   cfg.CookieDomain,
-	})
+
+		StripeWebhookSecret: cfg.StripeWebhookSecret,
+	}
+	if cfg.StripeSecretKey != "" {
+		deps.Checkout = stripe.New(cfg.StripeSecretKey)
+		deps.Payments = store.NewPayments(db)
+	}
+	handler := httpapi.NewRouter(deps)
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
 
 	go func() {

@@ -17,6 +17,9 @@ type Config struct {
 	SessionSecret  string
 	WorkOSAPIKey   string
 	WorkOSClientID string
+
+	StripeSecretKey     string
+	StripeWebhookSecret string
 }
 
 // Load collects every missing value, so one run shows all problems at once.
@@ -31,6 +34,9 @@ func Load() (Config, error) {
 		SessionSecret:  os.Getenv("SESSION_SECRET"),
 		WorkOSAPIKey:   os.Getenv("WORKOS_API_KEY"),
 		WorkOSClientID: os.Getenv("WORKOS_CLIENT_ID"),
+
+		StripeSecretKey:     os.Getenv("STRIPE_SECRET_KEY"),
+		StripeWebhookSecret: os.Getenv("STRIPE_WEBHOOK_SECRET"),
 	}
 	var problems []error
 	for _, v := range []struct{ name, value string }{

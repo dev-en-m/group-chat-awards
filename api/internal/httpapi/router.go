@@ -24,11 +24,16 @@ type Deps struct {
 	PublicAPIURL   string
 	CookieDomain   string
 	Reports        ReportStore
+	Payments       PaymentStore
+	Checkout       CheckoutCreator
+
+	StripeWebhookSecret string
 }
 
 func NewRouter(d Deps) http.Handler {
 	h := &authHandlers{Deps: d, secure: strings.HasPrefix(d.PublicAPIURL, "https://")}
 	rh := &reportHandlers{Deps: d}
+	ph := &paymentHandlers{Deps: d}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP) // nginx sends the real client address
@@ -46,12 +51,14 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/auth/login", h.login)
 	r.Get("/auth/callback", h.callback)
 	r.Post("/auth/logout", h.logout)
+	r.Post("/webhooks/stripe", ph.webhook)
 	r.Route("/v1", func(r chi.Router) {
 		r.Use(h.requireUser) // everything under /v1 needs a signed-in user
 		r.Get("/me", h.me)
 		r.Get("/reports", rh.list)
 		r.Post("/reports", rh.create)
 		r.Get("/reports/{id}", rh.get)
+		r.Post("/reports/{id}/checkout", ph.checkout)
 	})
 	return r
 }
