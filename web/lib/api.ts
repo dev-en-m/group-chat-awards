@@ -66,3 +66,23 @@ export const listReports = () =>
   apiFetch<{ reports: ReportSummary[] }>("/v1/reports");
 export const getReport = (id: string) =>
   apiFetch<ServerReport>(`/v1/reports/${encodeURIComponent(id)}`);
+
+export const generateReport = (id: string, result?: unknown) =>
+  apiFetch<{ result: unknown; fallbacks: number }>(
+    `/v1/reports/${encodeURIComponent(id)}/generate`,
+    { method: "POST", body: JSON.stringify(result ? { result } : {}) },
+  );
+
+export const createShare = (id: string, hiddenCards: string[]) =>
+  apiFetch<{ code: string; expiresAt: number }>(
+    `/v1/reports/${encodeURIComponent(id)}/share`,
+    { method: "POST", body: JSON.stringify({ hiddenCards }) },
+  );
+export const revokeShare = (id: string) =>
+  apiFetch<void>(`/v1/reports/${encodeURIComponent(id)}/share`, {
+    method: "DELETE",
+  });
+export const getShared = (code: string) =>
+  apiFetch<{ awards: unknown; result: unknown }>(
+    `/s/${encodeURIComponent(code)}`,
+  );

@@ -13,6 +13,7 @@ import (
 
 	"github.com/dev-en-m/group-chat-awards/api/internal/auth"
 	"github.com/dev-en-m/group-chat-awards/api/internal/config"
+	"github.com/dev-en-m/group-chat-awards/api/internal/generate"
 	"github.com/dev-en-m/group-chat-awards/api/internal/httpapi"
 	"github.com/dev-en-m/group-chat-awards/api/internal/store"
 	"github.com/dev-en-m/group-chat-awards/api/internal/stripe"
@@ -56,6 +57,13 @@ func main() {
 	if cfg.StripeSecretKey != "" {
 		deps.Checkout = stripe.New(cfg.StripeSecretKey)
 		deps.Payments = store.NewPayments(db)
+	}
+	deps.Generations = store.NewGenerations(db)
+	deps.Shares = store.NewShares(db)
+	if cfg.OpenAIKey != "" {
+		client := generate.NewOpenAI(cfg.OpenAIKey, cfg.OpenAIModel)
+		deps.Generator = &generate.Generator{LLM: client, Mod: client, Timeout: 20 * time.Second}
+		deps.ModelName = cfg.OpenAIModel
 	}
 	handler := httpapi.NewRouter(deps)
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: handler, ReadHeaderTimeout: 5 * time.Second}

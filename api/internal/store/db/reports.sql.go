@@ -11,6 +11,22 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countGeneratedSince = `-- name: CountGeneratedSince :one
+SELECT count(*) FROM reports WHERE user_id = $1 AND generated_at >= $2
+`
+
+type CountGeneratedSinceParams struct {
+	UserID      pgtype.UUID `json:"user_id"`
+	GeneratedAt pgtype.Int8 `json:"generated_at"`
+}
+
+func (q *Queries) CountGeneratedSince(ctx context.Context, arg CountGeneratedSinceParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countGeneratedSince, arg.UserID, arg.GeneratedAt)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createReport = `-- name: CreateReport :one
 INSERT INTO reports (user_id, is_sample, stats, candidates)
 VALUES ($1, $2, $3, $4)
@@ -39,6 +55,34 @@ func (q *Queries) CreateReport(ctx context.Context, arg CreateReportParams) (Cre
 	)
 	var i CreateReportRow
 	err := row.Scan(&i.ID, &i.Status, &i.CreatedAt)
+	return i, err
+}
+
+const getReportForGenerate = `-- name: GetReportForGenerate :one
+SELECT status, is_sample, stats, candidates FROM reports WHERE id = $1 AND user_id = $2
+`
+
+type GetReportForGenerateParams struct {
+	ID     pgtype.UUID `json:"id"`
+	UserID pgtype.UUID `json:"user_id"`
+}
+
+type GetReportForGenerateRow struct {
+	Status     string `json:"status"`
+	IsSample   bool   `json:"is_sample"`
+	Stats      []byte `json:"stats"`
+	Candidates []byte `json:"candidates"`
+}
+
+func (q *Queries) GetReportForGenerate(ctx context.Context, arg GetReportForGenerateParams) (GetReportForGenerateRow, error) {
+	row := q.db.QueryRow(ctx, getReportForGenerate, arg.ID, arg.UserID)
+	var i GetReportForGenerateRow
+	err := row.Scan(
+		&i.Status,
+		&i.IsSample,
+		&i.Stats,
+		&i.Candidates,
+	)
 	return i, err
 }
 
@@ -113,4 +157,34 @@ func (q *Queries) ListReportsForUser(ctx context.Context, userID pgtype.UUID) ([
 		return nil, err
 	}
 	return items, nil
+}
+
+const saveReportResult = `-- name: SaveReportResult :execrows
+UPDATE reports
+SET result = $3, prompt_version = $4, model = $5, status = 'generated', generated_at = $6
+WHERE id = $1 AND user_id = $2 AND status = 'paid'
+`
+
+type SaveReportResultParams struct {
+	ID            pgtype.UUID `json:"id"`
+	UserID        pgtype.UUID `json:"user_id"`
+	Result        []byte      `json:"result"`
+	PromptVersion pgtype.Text `json:"prompt_version"`
+	Model         pgtype.Text `json:"model"`
+	GeneratedAt   pgtype.Int8 `json:"generated_at"`
+}
+
+func (q *Queries) SaveReportResult(ctx context.Context, arg SaveReportResultParams) (int64, error) {
+	result, err := q.db.Exec(ctx, saveReportResult,
+		arg.ID,
+		arg.UserID,
+		arg.Result,
+		arg.PromptVersion,
+		arg.Model,
+		arg.GeneratedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

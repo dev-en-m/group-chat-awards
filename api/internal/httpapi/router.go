@@ -26,6 +26,10 @@ type Deps struct {
 	Reports        ReportStore
 	Payments       PaymentStore
 	Checkout       CheckoutCreator
+	Generations    GenerateStore
+	Generator      Generating
+	Shares         ShareStore
+	ModelName      string
 
 	StripeWebhookSecret string
 }
@@ -34,6 +38,8 @@ func NewRouter(d Deps) http.Handler {
 	h := &authHandlers{Deps: d, secure: strings.HasPrefix(d.PublicAPIURL, "https://")}
 	rh := &reportHandlers{Deps: d}
 	ph := &paymentHandlers{Deps: d}
+	gh := &generateHandlers{Deps: d}
+	sh := &shareHandlers{Deps: d}
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP) // nginx sends the real client address
@@ -52,6 +58,7 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/auth/callback", h.callback)
 	r.Post("/auth/logout", h.logout)
 	r.Post("/webhooks/stripe", ph.webhook)
+	r.Get("/s/{code}", sh.public)
 	r.Route("/v1", func(r chi.Router) {
 		r.Use(h.requireUser) // everything under /v1 needs a signed-in user
 		r.Get("/me", h.me)
@@ -59,6 +66,9 @@ func NewRouter(d Deps) http.Handler {
 		r.Post("/reports", rh.create)
 		r.Get("/reports/{id}", rh.get)
 		r.Post("/reports/{id}/checkout", ph.checkout)
+		r.Post("/reports/{id}/generate", gh.generate)
+		r.Post("/reports/{id}/share", sh.create)
+		r.Delete("/reports/{id}/share", sh.revoke)
 	})
 	return r
 }

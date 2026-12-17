@@ -24,3 +24,8 @@ export async function keepAs(serverId: string, report: SavedReport) {
   await del(PENDING);
 }
 export const loadSaved = (serverId: string) => get<SavedReport>(key(serverId));
+
+export async function saveHidden(serverId: string, hidden: string[]) {
+  const saved = await loadSaved(serverId);
+  if (saved) await set(key(serverId), { ...saved, hidden: hidden as SavedReport["hidden"] });
+}
