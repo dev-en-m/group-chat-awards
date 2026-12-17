@@ -12,6 +12,11 @@ type Config struct {
 	Port           string
 	FrontendOrigin string
 	LogLevel       string
+	PublicAPIURL   string
+	CookieDomain   string
+	SessionSecret  string
+	WorkOSAPIKey   string
+	WorkOSClientID string
 }
 
 // Load collects every missing value, so one run shows all problems at once.
@@ -21,15 +26,27 @@ func Load() (Config, error) {
 		Port:           getOr("PORT", "8080"),
 		FrontendOrigin: os.Getenv("FRONTEND_ORIGIN"),
 		LogLevel:       getOr("LOG_LEVEL", "info"),
+		PublicAPIURL:   os.Getenv("PUBLIC_API_URL"),
+		CookieDomain:   os.Getenv("COOKIE_DOMAIN"), // may be empty
+		SessionSecret:  os.Getenv("SESSION_SECRET"),
+		WorkOSAPIKey:   os.Getenv("WORKOS_API_KEY"),
+		WorkOSClientID: os.Getenv("WORKOS_CLIENT_ID"),
 	}
-	var missing []error
-	for name, value := range map[string]string{"DATABASE_URL": c.DatabaseURL, "FRONTEND_ORIGIN": c.FrontendOrigin} {
-		if value == "" {
-			missing = append(missing, fmt.Errorf("%s is not set", name))
+	var problems []error
+	for _, v := range []struct{ name, value string }{
+		{"DATABASE_URL", c.DatabaseURL}, {"FRONTEND_ORIGIN", c.FrontendOrigin},
+		{"PUBLIC_API_URL", c.PublicAPIURL}, {"SESSION_SECRET", c.SessionSecret},
+		{"WORKOS_API_KEY", c.WorkOSAPIKey}, {"WORKOS_CLIENT_ID", c.WorkOSClientID},
+	} {
+		if v.value == "" {
+			problems = append(problems, fmt.Errorf("%s is not set", v.name))
 		}
 	}
-	if len(missing) > 0 {
-		return c, fmt.Errorf("configuration: %w", errors.Join(missing...))
+	if c.SessionSecret != "" && len(c.SessionSecret) < 32 {
+		problems = append(problems, errors.New("SESSION_SECRET must be at least 32 characters"))
+	}
+	if len(problems) > 0 {
+		return c, fmt.Errorf("configuration: %w", errors.Join(problems...))
 	}
 	return c, nil
 }
