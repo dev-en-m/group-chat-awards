@@ -76,3 +76,8 @@ export const EyeOffIcon = ({ size = 18 }: { size?: number }) => (
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
   </svg>
 );
+export const CheckIcon = () => (
+  <svg {...base} width={14} height={14} strokeWidth={3}>
+    <path d="m5 12 5 5 9-10" />
+  </svg>
+);
