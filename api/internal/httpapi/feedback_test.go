@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -48,6 +49,24 @@ func TestGenerateSendsATraceWithThePromptAndTheOutput(t *testing.T) {
 	select {
 	case got := <-tel.generated:
 		if got.ReportID != "r1" || got.Model != "gpt-test" || got.Members != 2 || got.Awards != 1 || got.Candidates != 1 || len(got.Fallbacks) != 1 || !strings.Contains(got.Input, `"role":"system"`) || !strings.Contains(got.Input, `candidates`) || !strings.Contains(got.Output, `"personality"`) {
+			t.Fatalf("info = %+v", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("no trace was sent")
+	}
+}
+
+func TestTraceCarriesTheUserAndTheSession(t *testing.T) {
+	e, tel := newTelemetryEnv()
+	e.row("r1", "paid", false)
+	req := httptest.NewRequest("POST", "/v1/reports/r1/generate", nil)
+	value, _ := e.s.Sign("u1")
+	req.AddCookie(&http.Cookie{Name: auth.SessionCookie, Value: value})
+	req.AddCookie(&http.Cookie{Name: providerCookie, Value: "session_01"})
+	e.h.ServeHTTP(httptest.NewRecorder(), req)
+	select {
+	case got := <-tel.generated:
+		if got.UserID != "u1" || got.SessionID != "session_01" {
 			t.Fatalf("info = %+v", got)
 		}
 	case <-time.After(time.Second):

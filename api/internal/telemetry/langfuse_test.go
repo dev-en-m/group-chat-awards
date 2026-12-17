@@ -61,19 +61,46 @@ func TestGeneratedSendsATraceWithAGenerationAndAFallbackEvent(t *testing.T) {
 		t.Fatalf("path = %s, version = %s, auth = %s", got.path, got.version, got.auth)
 	}
 	s := spans(t, got.body)
-	if len(s) != 2 || s[0]["traceId"] != s[1]["traceId"] || len(s[0]["traceId"].(string)) != 32 || s[1]["parentSpanId"] != s[0]["spanId"] {
-		t.Fatalf("spans = %v", s)
+	if len(s) != 1 || len(s[0]["traceId"].(string)) != 32 || s[0]["parentSpanId"] != nil {
+		t.Fatalf("want one root span: %v", s)
 	}
-	gen := attrs(s[1])
-	if gen["langfuse.observation.type"] != "generation" || gen["gen_ai.request.model"] != "gpt-test" || gen["langfuse.observation.level"] != "WARNING" {
+	gen := attrs(s[0])
+	if gen["langfuse.observation.type"] != "generation" || gen["langfuse.observation.model.name"] != "gpt-test" || gen["langfuse.observation.level"] != "WARNING" || gen["langfuse.trace.name"] != "generate-report" {
 		t.Fatalf("generation attributes = %v", gen)
 	}
-	events := s[1]["events"].([]any)
+	events := s[0]["events"].([]any)
 	if len(events) != 1 || events[0].(map[string]any)["name"] != "fallback" {
 		t.Fatalf("events = %v", events)
 	}
-	if attrs(s[0])["langfuse.trace.name"] != "generate-report" {
-		t.Fatalf("root attributes = %v", attrs(s[0]))
+}
+
+func TestUserAndSessionAreSentOnlyWhenKnown(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	in := info()
+	in.UserID, in.SessionID = "u1", "s1"
+	lf.Generated(t.Context(), in)
+	gen := attrs(spans(t, got.body)[0])
+	if gen["user.id"] != "u1" || gen["session.id"] != "s1" {
+		t.Fatalf("attributes = %v", gen)
+	}
+	lf.Generated(t.Context(), info())
+	gen = attrs(spans(t, got.body)[0])
+	if _, ok := gen["user.id"]; ok {
+		t.Fatalf("no user id expected: %v", gen)
+	}
+	if _, ok := gen["session.id"]; ok {
+		t.Fatalf("no session id expected: %v", gen)
+	}
+}
+
+func TestGenerationCarriesUsageSoLangfuseCanPriceIt(t *testing.T) {
+	lf, got := fakeLangfuse(t, 200)
+	in := info()
+	in.InputTokens, in.OutputTokens, in.Temperature = 1200, 300, 0.9
+	lf.Generated(t.Context(), in)
+	gen := attrs(spans(t, got.body)[0])
+	if gen["langfuse.observation.usage_details"] != `{"input":1200,"output":300,"total":1500}` || gen["langfuse.observation.model.parameters"] != `{"temperature":0.9}` || gen["langfuse.trace.tags"] != `["generate-report"]` {
+		t.Fatalf("attributes = %v", gen)
 	}
 }
 
@@ -82,7 +109,7 @@ func TestGeneratedWithoutFallbacksHasNoWarning(t *testing.T) {
 	i := info()
 	i.Fallbacks = nil
 	lf.Generated(t.Context(), i)
-	gen := spans(t, got.body)[1]
+	gen := spans(t, got.body)[0]
 	if attrs(gen)["langfuse.observation.level"] != "DEFAULT" || len(gen["events"].([]any)) != 0 {
 		t.Fatalf("generation = %v", gen)
 	}
@@ -93,17 +120,13 @@ func TestGenerationCarriesThePromptAndTheOutput(t *testing.T) {
 	in := info()
 	in.Input, in.Output = `[{"role":"user","content":"hello"}]`, `{"personality":"warm"}`
 	lf.Generated(t.Context(), in)
-	gen := attrs(spans(t, got.body)[1])
-	if gen["langfuse.observation.input"] != in.Input || gen["langfuse.observation.output"] != in.Output {
-		t.Errorf("input and output must be on the generation: %v", gen)
-	}
-	root := attrs(spans(t, got.body)[0])
-	if root["langfuse.trace.input"] != in.Input || root["langfuse.trace.output"] != in.Output {
-		t.Errorf("input and output must be on the trace: %v", root)
+	gen := attrs(spans(t, got.body)[0])
+	if gen["langfuse.observation.input"] != in.Input || gen["langfuse.observation.output"] != in.Output || gen["langfuse.trace.input"] != in.Input || gen["langfuse.trace.output"] != in.Output {
+		t.Errorf("input and output must be on the generation and the trace: %v", gen)
 	}
 }
 
-func TestEnvironmentTagIsOnEverySpanAndOnTheScore(t *testing.T) {
+func TestEnvironmentTagIsOnTheSpanAndOnTheScore(t *testing.T) {
 	lf, got := fakeLangfuse(t, 200)
 	lf.Generated(t.Context(), info())
 	for _, sp := range spans(t, got.body) {

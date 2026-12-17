@@ -40,6 +40,11 @@ type GenerationInfo struct {
 	Awards        int
 	Candidates    int
 	Input, Output string
+	UserID        string
+	SessionID     string
+	InputTokens   int
+	OutputTokens  int
+	Temperature   float64
 }
 
 func hash(s string, n int) string {
@@ -60,20 +65,39 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 	if len(i.Fallbacks) > 0 {
 		level = "WARNING"
 	}
-	root := hash("root:"+i.ReportID, 8)
+	usage, _ := json.Marshal(map[string]int{"input": i.InputTokens, "output": i.OutputTokens, "total": i.InputTokens + i.OutputTokens})
+	params, _ := json.Marshal(map[string]any{"temperature": i.Temperature})
+	attrs := []any{
+		str("langfuse.observation.type", "generation"),
+		str("langfuse.environment", l.Environment),
+		str("langfuse.observation.level", level),
+		str("langfuse.observation.model.name", i.Model),
+		str("langfuse.observation.model.parameters", string(params)),
+		str("langfuse.observation.usage_details", string(usage)),
+		str("langfuse.observation.input", i.Input),
+		str("langfuse.observation.output", i.Output),
+		str("langfuse.observation.metadata.promptVersion", i.PromptVersion),
+		str("langfuse.trace.name", "generate-report"),
+		str("langfuse.trace.input", i.Input),
+		str("langfuse.trace.output", i.Output),
+		str("langfuse.trace.tags", `["generate-report"]`),
+		str("langfuse.trace.metadata.promptVersion", i.PromptVersion),
+		str("langfuse.trace.metadata.members", strconv.Itoa(i.Members)),
+		str("langfuse.trace.metadata.awards", strconv.Itoa(i.Awards)),
+		str("langfuse.trace.metadata.candidates", strconv.Itoa(i.Candidates)),
+		str("langfuse.trace.metadata.fallbackCount", strconv.Itoa(len(i.Fallbacks))),
+	}
+	if i.UserID != "" {
+		attrs = append(attrs, str("user.id", i.UserID))
+	}
+	if i.SessionID != "" {
+		attrs = append(attrs, str("session.id", i.SessionID))
+	}
 	generation := map[string]any{
-		"traceId": traceID(i.ReportID), "spanId": hash("generation:"+i.ReportID, 8), "parentSpanId": root,
-		"name": "speeches", "kind": 1, "startTimeUnixNano": nano(i.Start), "endTimeUnixNano": nano(i.End),
-		"attributes": []any{
-			str("langfuse.observation.type", "generation"),
-			str("gen_ai.request.model", i.Model),
-			str("langfuse.environment", l.Environment),
-			str("langfuse.observation.level", level),
-			str("langfuse.observation.metadata.promptVersion", i.PromptVersion),
-			str("langfuse.observation.input", i.Input),
-			str("langfuse.observation.output", i.Output),
-		},
-		"events": []any{},
+		"traceId": traceID(i.ReportID), "spanId": hash("generation:"+i.ReportID, 8),
+		"name": "generate-report", "kind": 1, "startTimeUnixNano": nano(i.Start), "endTimeUnixNano": nano(i.End),
+		"attributes": attrs,
+		"events":     []any{},
 	}
 	if len(i.Fallbacks) > 0 {
 		generation["events"] = []any{map[string]any{
@@ -84,24 +108,9 @@ func (l *Langfuse) Generated(ctx context.Context, i GenerationInfo) error {
 			},
 		}}
 	}
-	rootSpan := map[string]any{
-		"traceId": traceID(i.ReportID), "spanId": root, "name": "generate-report", "kind": 1,
-		"startTimeUnixNano": nano(i.Start), "endTimeUnixNano": nano(i.End),
-		"attributes": []any{
-			str("langfuse.environment", l.Environment),
-			str("langfuse.trace.name", "generate-report"),
-			str("langfuse.trace.input", i.Input),
-			str("langfuse.trace.output", i.Output),
-			str("langfuse.trace.metadata.promptVersion", i.PromptVersion),
-			str("langfuse.trace.metadata.members", strconv.Itoa(i.Members)),
-			str("langfuse.trace.metadata.awards", strconv.Itoa(i.Awards)),
-			str("langfuse.trace.metadata.candidates", strconv.Itoa(i.Candidates)),
-			str("langfuse.trace.metadata.fallbackCount", strconv.Itoa(len(i.Fallbacks))),
-		},
-	}
 	return l.post(ctx, "/api/public/otel/v1/traces", map[string]any{"resourceSpans": []any{map[string]any{
 		"resource":   map[string]any{"attributes": []any{str("service.name", "group-chat-awards")}},
-		"scopeSpans": []any{map[string]any{"scope": map[string]any{"name": "awards"}, "spans": []any{rootSpan, generation}}},
+		"scopeSpans": []any{map[string]any{"scope": map[string]any{"name": "awards"}, "spans": []any{generation}}},
 	}}}, map[string]string{"x-langfuse-ingestion-version": "4"})
 }
 
