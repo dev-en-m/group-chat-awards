@@ -75,8 +75,14 @@ func schemaFor(in Input) json.RawMessage {
 
 func (g *Generator) Generate(ctx context.Context, in Input) (Output, []string) {
 	var usage Usage
+	version, failed := PromptVersion, false
+	if len(in.Candidates) > KeepCandidates {
+		var ok bool
+		in, ok = g.pick(ctx, in, &usage)
+		version, failed = PromptVersionSelect, !ok
+	}
 	out, fallbacks := g.generate(ctx, in, &usage)
-	out.Usage = usage
+	out.Usage, out.PromptVersion, out.SelectionFailed, out.Prompted = usage, version, failed, in
 	return out, fallbacks
 }
 
@@ -124,14 +130,15 @@ func allText(o Output) string {
 }
 
 type OpenAI struct {
-	Key     string
-	BaseURL string
-	Model   string
-	HTTP    *http.Client
+	Key         string
+	BaseURL     string
+	Model       string
+	HTTP        *http.Client
+	Temperature float64
 }
 
 func NewOpenAI(key, model string) *OpenAI {
-	return &OpenAI{Key: key, Model: model, BaseURL: "https://api.openai.com", HTTP: &http.Client{}}
+	return &OpenAI{Key: key, Model: model, BaseURL: "https://api.openai.com", HTTP: &http.Client{}, Temperature: Temperature}
 }
 
 func (o *OpenAI) post(ctx context.Context, path string, body, out any) error {
@@ -167,7 +174,7 @@ func (o *OpenAI) Complete(ctx context.Context, system, user string, schema json.
 	}
 	err := o.post(ctx, "/v1/chat/completions", map[string]any{
 		"model":       o.Model,
-		"temperature": Temperature,
+		"temperature": o.Temperature,
 		"messages":    []map[string]string{{"role": "system", "content": system}, {"role": "user", "content": user}},
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{
 			"name": "awards", "strict": true, "schema": schema,

@@ -17,6 +17,7 @@ type Payload struct {
 	Members    []string                  `json:"members"`
 	Stats      map[string]generate.Award `json:"stats"`
 	Candidates []generate.Candidate      `json:"candidates"`
+	Wide       []generate.Candidate      `json:"wide,omitempty"`
 }
 
 type Item struct {
@@ -27,6 +28,12 @@ type Item struct {
 
 func (i Item) Input() generate.Input {
 	return generate.Input{Members: i.Payload.Members, Awards: i.Payload.Stats, Candidates: i.Payload.Candidates}
+}
+
+func (i Item) WideInput() generate.Input {
+	in := i.Input()
+	in.Candidates = i.Payload.Wide
+	return in
 }
 
 func Load(path string) ([]Item, error) {
@@ -64,7 +71,12 @@ func Metrics(in generate.Input, out generate.Output, fallbacks []string, took ti
 	if moderated {
 		flag = 1
 	}
+	failed := 0.0
+	if out.SelectionFailed {
+		failed = 1
+	}
 	return map[string]float64{
+		"input_tokens": float64(out.Usage.Input), "output_tokens": float64(out.Usage.Output), "selection_failed": failed,
 		"model_field_share": share, "moderated": flag,
 		"latency_seconds": took.Seconds(), "moment_author_variety": variety,
 	}
@@ -78,12 +90,18 @@ type Lab interface {
 	Score(ctx context.Context, trace, id, name string, value float64) error
 }
 
+type Rater interface {
+	Rate(ctx context.Context, out generate.Output) (float64, bool)
+}
+
 type Runner struct {
+	Judge    Rater
 	Lab      Lab
 	Pipeline func(ctx context.Context, in generate.Input) (generate.Output, []string)
 	Model    string
 	Dataset  string
 	Run      string
+	Wide     bool
 }
 
 type Result struct {
@@ -111,6 +129,9 @@ func (r *Runner) Execute(ctx context.Context, items []Item) ([]Result, error) {
 	var results []Result
 	for _, it := range items {
 		in := it.Input()
+		if r.Wide {
+			in = it.WideInput()
+		}
 		started := time.Now()
 		out, fallbacks := r.Pipeline(ctx, in)
 		took := time.Since(started)
@@ -123,7 +144,7 @@ func (r *Runner) Execute(ctx context.Context, items []Item) ([]Result, error) {
 			}
 		}
 		info := telemetry.GenerationInfo{ReportID: reportID, Model: r.Model, PromptVersion: out.PromptVersion, Start: started, End: started.Add(took),
-			Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates), Input: generate.Messages(in), Output: string(output),
+			Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates), Input: generate.Messages(out.Prompted), Output: string(output),
 			InputTokens: out.Usage.Input, OutputTokens: out.Usage.Output, Temperature: generate.Temperature,
 			Experiment: &telemetry.Experiment{ID: r.Run, Name: r.Run, DatasetID: datasetID, ItemID: it.Name}}
 		if err := r.Lab.Generated(ctx, info); err != nil {
@@ -131,6 +152,11 @@ func (r *Runner) Execute(ctx context.Context, items []Item) ([]Result, error) {
 		}
 		trace := telemetry.TraceID(reportID)
 		metrics := Metrics(in, out, fallbacks, took)
+		if r.Judge != nil {
+			if score, ok := r.Judge.Rate(ctx, out); ok {
+				metrics["judge_moment_quality"] = score
+			}
+		}
 		names := make([]string, 0, len(metrics))
 		for name := range metrics {
 			names = append(names, name)

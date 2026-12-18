@@ -60,3 +60,15 @@ Short answers to "why is it like this?".
 ## Delivery
 - `main` is for releases only. Only `main` builds on Vercel.
 - Playwright smoke tests live in their own project, so they run alone.
+
+## Moment candidates (prompt v3)
+- The browser sends a wide pool of up to 120 candidate messages. A first model call picks the best 40. A second call writes the speeches and the 5 moments from those 40. Prompt version `speeches-3`.
+- The code keeps at most about one fair share plus 1 from one author (for 8 authors, 6 of the 40). Slots that the cap frees are filled from the rest of the pool. Without the cap, prompt v2 lowered author variety from 0.68 to 0.49.
+- If the first call fails or gives fewer than 5 known ids, the server takes 40 messages spaced evenly over the pool, and the trace shows a selection failure.
+- A pool of 40 or less skips the first call, and the version stays `speeches-1`. This is how we compare the prompts on one dataset.
+- The model now sees about three times more coded chat text. The consent page says "up to 120 messages". The text is coded and cleaned like before.
+
+## How we compared the prompts
+- A Langfuse dataset `sample-chats` holds 6 chats cut from the sample chat (300 to 6,230 messages). `go run ./cmd/eval -run NAME [-wide] [-judge]` sends each item through the generator and links the traces to an experiment with OpenTelemetry attributes (Langfuse Cloud removed the dataset-run endpoints in November 2026). The runs use the environment tag `evaluation`.
+- Scores for each item: the share of fields written by the model, moderation, latency, tokens, author variety of the moments, and an optional judge rating. The judge is a second model (`gpt-4o`, temperature 0). It rates each moment from 1 to 5 and does not see the prompt version.
+- Result, mean of 3 runs: judge rating 3.40 for v1 and 3.64 for v3. v3 uses about 2.2 times the input tokens, with the same latency. One judge model and one sample chat is a small basis, so the gain is small but consistent.

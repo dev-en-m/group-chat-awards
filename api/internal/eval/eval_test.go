@@ -21,6 +21,7 @@ func item(name string) Item {
 			{ID: 2, Author: "Member A", Text: "four five six"},
 			{ID: 3, Author: "Member B", Text: "seven eight nine"},
 		},
+		Wide: []generate.Candidate{{ID: 1, Author: "Member A"}, {ID: 2, Author: "Member A"}, {ID: 3, Author: "Member B"}, {ID: 4, Author: "Member B"}},
 	}}
 }
 
@@ -47,14 +48,21 @@ func TestInputKeepsMembersAwardsAndCandidates(t *testing.T) {
 	}
 }
 
+func TestWideInputUsesTheWidePool(t *testing.T) {
+	if n := len(item("a").WideInput().Candidates); n != 4 {
+		t.Fatalf("wide candidates = %d", n)
+	}
+}
+
 func TestMetrics(t *testing.T) {
 	in := item("a").Input()
 	out := generate.Output{
 		Speeches: map[string]string{"topTalker": "x"},
 		Moments:  []generate.Moment{{CandidateID: 1}, {CandidateID: 2}, {CandidateID: 3}},
+		Usage:    generate.Usage{Input: 900, Output: 300}, SelectionFailed: true,
 	}
 	m := Metrics(in, out, []string{"speech:topTalker"}, 2500*time.Millisecond)
-	want := map[string]float64{"model_field_share": 1 - 1.0/5, "moderated": 0, "latency_seconds": 2.5, "moment_author_variety": 2.0 / 3}
+	want := map[string]float64{"model_field_share": 1 - 1.0/5, "moderated": 0, "latency_seconds": 2.5, "moment_author_variety": 2.0 / 3, "input_tokens": 900, "output_tokens": 300, "selection_failed": 1}
 	for k, v := range want {
 		if m[k] < v-1e-9 || m[k] > v+1e-9 {
 			t.Errorf("%s = %v, want %v", k, m[k], v)
@@ -113,8 +121,11 @@ func (f *fakeLab) Score(ctx context.Context, trace, id, name string, v float64) 
 	return nil
 }
 
+var seenCandidates int
+
 func pipe(ctx context.Context, in generate.Input) (generate.Output, []string) {
-	return generate.Output{PromptVersion: "speeches-1", Speeches: map[string]string{"topTalker": "x"}, Moments: []generate.Moment{{CandidateID: 1}}}, nil
+	seenCandidates = len(in.Candidates)
+	return generate.Output{Prompted: in, PromptVersion: "speeches-1", Speeches: map[string]string{"topTalker": "x"}, Moments: []generate.Moment{{CandidateID: 1}}}, nil
 }
 
 func runner(lab *fakeLab) *Runner {
@@ -140,7 +151,7 @@ func TestRunTracesAndScoresEachItem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if lab.traces != 2 || lab.scores != 2*4 || len(rep) != 2 {
+	if lab.traces != 2 || lab.scores != 2*7 || len(rep) != 2 {
 		t.Fatalf("traces = %d, scores = %d, report = %d", lab.traces, lab.scores, len(rep))
 	}
 	x := lab.lastTrace.Experiment
@@ -149,6 +160,17 @@ func TestRunTracesAndScoresEachItem(t *testing.T) {
 	}
 	if lab.lastTrace.Model != "gpt-test" || lab.lastTrace.Input == "" || lab.lastTrace.Output == "" {
 		t.Fatalf("trace = %+v", lab.lastTrace)
+	}
+}
+
+func TestWideRunSendsTheWidePool(t *testing.T) {
+	r := runner(&fakeLab{})
+	r.Wide = true
+	if _, err := r.Execute(t.Context(), []Item{item("a")}); err != nil || seenCandidates != 4 {
+		t.Fatalf("candidates = %d, err = %v", seenCandidates, err)
+	}
+	if _, err := runner(&fakeLab{}).Execute(t.Context(), []Item{item("a")}); err != nil || seenCandidates != 3 {
+		t.Fatalf("candidates = %d, err = %v", seenCandidates, err)
 	}
 }
 
