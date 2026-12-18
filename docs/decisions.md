@@ -72,3 +72,10 @@ Short answers to "why is it like this?".
 - A Langfuse dataset `sample-chats` holds 6 chats cut from the sample chat (300 to 6,230 messages). `go run ./cmd/eval -run NAME [-wide] [-judge]` sends each item through the generator and links the traces to an experiment with OpenTelemetry attributes (Langfuse Cloud removed the dataset-run endpoints in November 2026). The runs use the environment tag `evaluation`.
 - Scores for each item: the share of fields written by the model, moderation, latency, tokens, author variety of the moments, and an optional judge rating. The judge is a second model (`gpt-4o`, temperature 0). It rates each moment from 1 to 5 and does not see the prompt version.
 - Result, mean of 3 runs: judge rating 3.40 for v1 and 3.64 for v3. v3 uses about 2.2 times the input tokens, with the same latency. One judge model and one sample chat is a small basis, so the gain is small but consistent.
+
+## Page-view analytics
+- Vercel Web Analytics counts page views. It uses no third-party cookies. It sees the page URL, referrer, country and region, browser and device. It never sees a chat.
+- A share link holds the name map after `#`, and its path holds the share code. The `beforeSend` function (`web/lib/analytics/cleanUrl.ts`) cuts the fragment and the query, and turns `/s/<code>` into `/s/[code]` and `/report/<id>` into `/report/[id]`, before the event leaves the browser. A URL that cannot be read drops the event.
+- Checked in development: the payload holds only the cleaned URL (`o` and `dp`). Check it again on the live site after the first deploy.
+- Limit: the referrer is added by the script and `beforeSend` cannot change it. A browser removes the `#` part from a referrer, but the path can still hold a code if a visitor moves from a share page to another page of ours.
+- The free Hobby plan allows 50,000 events a month.
