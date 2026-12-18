@@ -23,8 +23,8 @@ type ReportStore interface {
 type reportHandlers struct{ Deps }
 
 const (
-	maxReportBytes = 256 << 10 // 256 KB: 40 messages of 200 characters plus the statistics fit easily
-	maxCandidates  = 40
+	maxReportBytes = 256 << 10 // 256 KB: 120 messages of 200 characters plus the statistics fit easily
+	maxCandidates  = 120
 	maxTextRunes   = 200
 )
 

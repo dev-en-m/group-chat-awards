@@ -1,7 +1,8 @@
 import type { Message } from "../parser/types";
 import { dayKey, LAUGH, MINUTE } from "../stats/helpers";
 
-export const MAX_CANDIDATES = 40;
+export const MAX_CANDIDATES = 120;
+export const NARROW_CANDIDATES = 40;
 export const MAX_CHARACTERS = 200;
 
 // A candidate is a message the model may choose as a "moment of the year".
@@ -14,7 +15,10 @@ const usable = (m: Message) => (m.type === "text" || m.type === "edited") && m.a
 //   1. messages that got the most laughs from other people (within 2 minutes)
 //   2. the first message of each of the busiest bursts (a burst: gaps under 10 minutes)
 //   3. the longest message of each of the busiest days
-export function selectCandidates(messages: Message[]): number[] {
+// Wide (default): 40 for each kind, so the server model can choose the best 40 of up to 120.
+// Narrow: the old formula of 14 + 13 + 13, kept so we can compare prompt v1 with prompt v2.
+export function selectCandidates(messages: Message[], narrow = false): number[] {
+  const [funny, burst, day] = narrow ? [14, 13, 13] : [40, 40, 40];
   const laughs = new Map<number, number>();
   messages.forEach((m, i) => {
     if (!usable(m)) return;
@@ -23,7 +27,7 @@ export function selectCandidates(messages: Message[]): number[] {
       if (messages[j].author !== m.author && LAUGH.test(messages[j].text)) laughers.add(messages[j].author!);
     if (laughers.size > 0) laughs.set(i, laughers.size);
   });
-  const funniest = [...laughs.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 14).map(([i]) => i);
+  const funniest = [...laughs.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, funny).map(([i]) => i);
 
     const bursts: number[][] = [];
   messages.forEach((m, i) => {
@@ -35,7 +39,7 @@ export function selectCandidates(messages: Message[]): number[] {
     .sort((a, b) => b.length - a.length || a[0] - b[0])
     .map((burst) => burst.find((i) => usable(messages[i])))
     .filter((i): i is number => i !== undefined)
-    .slice(0, 13);
+    .slice(0, burst);
 
   const days = new Map<string, number[]>();
   messages.forEach((m, i) => {
@@ -46,8 +50,8 @@ export function selectCandidates(messages: Message[]): number[] {
     .sort((a, b) => b.length - a.length || a[0] - b[0])
     .map((day) => day.filter((i) => usable(messages[i])).sort((a, b) => messages[b].text.length - messages[a].text.length)[0])
     .filter((i): i is number => i !== undefined)
-    .slice(0, 13);
+    .slice(0, day);
 
-  // No message twice, at most 40, in chat order.
-  return [...new Set([...funniest, ...burstStarts, ...busiestDays])].slice(0, MAX_CANDIDATES).sort((a, b) => a - b);
+  // No message twice, in chat order.
+  return [...new Set([...funniest, ...burstStarts, ...busiestDays])].slice(0, narrow ? NARROW_CANDIDATES : MAX_CANDIDATES).sort((a, b) => a - b);
 }

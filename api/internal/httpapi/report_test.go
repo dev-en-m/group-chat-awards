@@ -80,14 +80,23 @@ func TestCreateReportSavesCodedPayload(t *testing.T) {
 	}
 }
 
+func TestCreateReportAcceptsAWidePool(t *testing.T) {
+	h, s, _ := reportRouter()
+	pool := strings.TrimSuffix(strings.Repeat(`{"id":1,"author":"Member A","time":1,"text":"hello there friends"},`, 120), ",")
+	body := `{"members":["Member A","Member B"],"stats":{},"candidates":[` + pool + `]}`
+	if rec := call(h, s, "user-1", "POST", "/v1/reports", body); rec.Code != http.StatusCreated {
+		t.Fatalf("status %d, body %s; want 201", rec.Code, rec.Body)
+	}
+}
+
 func TestCreateReportRefusesBadPayloads(t *testing.T) {
 	h, s, _ := reportRouter()
-	many := strings.Repeat(`{"id":1,"author":"Member A","time":1,"text":"hi"},`, 41)
+	many := strings.Repeat(`{"id":1,"author":"Member A","time":1,"text":"hi"},`, 121)
 	for name, body := range map[string]string{
 		"real name":        strings.Replace(goodReport, `"Member B"]`, `"Kabir"]`, 1),
 		"unknown author":   strings.Replace(goodReport, `"author":"Member A"`, `"author":"Member Z"`, 1),
 		"text too long":    strings.Replace(goodReport, "Member B is coming to Goa", strings.Repeat("x", 201), 1),
-		"41 candidates":    `{"members":["Member A","Member B"],"stats":{},"candidates":[` + strings.TrimSuffix(many, ",") + `]}`,
+		"121 candidates":   `{"members":["Member A","Member B"],"stats":{},"candidates":[` + strings.TrimSuffix(many, ",") + `]}`,
 		"unknown field":    strings.Replace(goodReport, `"sample":true`, `"sample":true,"chat":"everything"`, 1),
 		"stats not object": strings.Replace(goodReport, `"stats":{"topTalker":{"ok":true}}`, `"stats":[]`, 1),
 	} {

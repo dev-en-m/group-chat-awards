@@ -16,11 +16,11 @@ function codeValues<T>(value: T, book: CodeBook): T {
 }
 
 // buildPayload is the ONLY thing that leaves the browser. The code book stays behind.
-export function buildPayload(messages: Message[], awards: Awards): { payload: Payload; book: CodeBook } {
+export function buildPayload(messages: Message[], awards: Awards, narrow = false): { payload: Payload; book: CodeBook } {
   const people = messages.filter((m) => m.author !== null && m.type !== "system");
   const book = codeNames(people.map((m) => m.author!));
   const patterns = namePatterns(book);
-  const candidates = selectCandidates(messages).map((id) => ({
+  const candidates = selectCandidates(messages, narrow).map((id) => ({
     id,
     author: book.toCode.get(messages[id].author!)!,
     time: Math.floor(messages[id].time / 1000), // the server stores Unix seconds

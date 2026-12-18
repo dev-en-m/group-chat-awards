@@ -17,6 +17,9 @@ func main() {
 	dataset := flag.String("dataset", "cmd/eval/dataset.json", "dataset file")
 	name := flag.String("name", "sample-chats", "Langfuse dataset name")
 	run := flag.String("run", "", "run name, for example speeches-1-baseline")
+	wide := flag.Bool("wide", false, "send the wide candidate pool so that the model picks first")
+	judge := flag.Bool("judge", false, "rate the moments with a second model")
+	judgeModel := flag.String("judge-model", "gpt-4o", "model that rates the moments")
 	upload := flag.Bool("upload", false, "upload the dataset items first")
 	flag.Parse()
 	key, public, secret := os.Getenv("OPENAI_API_KEY"), os.Getenv("LANGFUSE_PUBLIC_KEY"), os.Getenv("LANGFUSE_SECRET_KEY")
@@ -31,8 +34,13 @@ func main() {
 	client := generate.NewOpenAI(key, model)
 	gen := &generate.Generator{LLM: client, Mod: client, Timeout: 20 * time.Second}
 	r := &eval.Runner{
-		Lab: telemetry.New(public, secret, os.Getenv("LANGFUSE_HOST"), "evaluation"), Model: model, Dataset: *name, Run: *run,
+		Lab: telemetry.New(public, secret, os.Getenv("LANGFUSE_HOST"), "evaluation"), Model: model, Dataset: *name, Run: *run, Wide: *wide,
 		Pipeline: func(ctx context.Context, in generate.Input) (generate.Output, []string) { return gen.Generate(ctx, in) },
+	}
+	if *judge {
+		rater := generate.NewOpenAI(key, *judgeModel)
+		rater.Temperature = 0
+		r.Judge = &eval.Judge{LLM: rater, Timeout: 30 * time.Second}
 	}
 	items, err := eval.Load(*dataset)
 	if err != nil {

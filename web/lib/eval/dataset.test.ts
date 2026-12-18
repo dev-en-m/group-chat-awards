@@ -22,6 +22,16 @@ describe("buildDataset", () => {
     }
   });
 
+  it("keeps the narrow 40 for prompt v1 and a wide pool for prompt v2", () => {
+    for (const item of items) {
+      expect(item.payload.candidates.length).toBeLessThanOrEqual(40);
+      expect(item.wide.length).toBeLessThanOrEqual(120);
+      expect(item.wide.length).toBeGreaterThanOrEqual(item.payload.candidates.length);
+      for (const c of item.payload.candidates) expect(item.wide.map((w) => w.id)).toContain(c.id);
+    }
+    expect(items.find((i) => i.name === "sample-full")!.wide.length).toBeGreaterThan(40);
+  });
+
   it("makes smaller chats from smaller slices", () => {
     const small = items.find((i) => i.name === "sample-first-300")!;
     const full = items.find((i) => i.name === "sample-full")!;

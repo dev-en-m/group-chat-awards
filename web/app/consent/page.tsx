@@ -181,7 +181,7 @@ export default function ConsentPage() {
             </div>
             <div style={card}>
               <div className="d" style={{ fontSize: 26, color: "#FB923C" }}>
-                2. Up to 40 messages
+                2. Up to 120 messages
               </div>
               <p
                 style={{
@@ -189,7 +189,7 @@ export default function ConsentPage() {
                   font: "400 15px/1.45 var(--font-hanken), sans-serif",
                 }}
               >
-                Short ones, also coded.
+                Short ones, also coded. The model reads them to pick your best moments.
               </p>
               <div style={mono}>Member E: ok Goa in March. final.</div>
             </div>

@@ -27,7 +27,7 @@ flowchart LR
 ## Privacy rules
 
 - The server and the model see only codes, links removed, emails removed, phone numbers removed.
-- The server refuses a payload that is not coded (`^Member [A-Z]{1,2}$`), has more than 300 members, more than 40 messages, text over 200 characters, or a body over 256 KB.
+- The server refuses a payload that is not coded (`^Member [A-Z]{1,2}$`), has more than 300 members, more than 120 messages, text over 200 characters, or a body over 256 KB.
 - A user reads only their own reports. Another user gets `404`.
 - Hidden cards are removed on the server before a share page is sent.
 
