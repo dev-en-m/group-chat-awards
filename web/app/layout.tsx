@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Hanken_Grotesk, Instrument_Serif } from "next/font/google";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import "./globals.css";
 
 const anton = Anton({
@@ -35,7 +36,10 @@ export default function RootLayout({
       lang="en"
       className={`${anton.variable} ${hanken.variable} ${instrument.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <AnalyticsTracker />
+      </body>
     </html>
   );
 }

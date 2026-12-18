@@ -115,3 +115,17 @@ test.describe("navigation", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test("analytics never sends a share code or the name map", async ({ page }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    if (/_vercel\/insights|va\.vercel-scripts\.com/.test(r.url())) sent.push(r.url() + (r.postData() ?? ""));
+  });
+  await page.goto("/s/Ab3dEfGh?x=1#eyJNZW1iZXIgQSI6IlJvaGFuIn0");
+  await page.waitForLoadState("networkidle");
+  for (const text of sent) {
+    expect(text).not.toContain("Ab3dEfGh");
+    expect(text).not.toContain("eyJNZW1iZXIgQSI6IlJvaGFuIn0");
+    expect(text).not.toContain("x=1");
+  }
+});
