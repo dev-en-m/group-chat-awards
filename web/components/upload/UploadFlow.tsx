@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Device } from "@/lib/device";
 import { parseInWorker } from "@/lib/parser/client";
 import { setCurrentReport } from "@/lib/report/current";
-import { BackIcon, LockIcon } from "../../components/icons";
+import { Header } from "../Header";
+import { LockIcon } from "../../components/icons";
 import { DropZone, type UploadProblem } from "./DropZone";
 import { ExportSteps } from "./ExportSteps";
 import { Processing, type Counts } from "./Processing";
@@ -118,7 +118,7 @@ export function UploadFlow({
           flexDirection: "column",
         }}
       >
-        <Brand />
+        <Header />
         <Processing
           {...phase}
           onCancel={() => {
@@ -135,7 +135,7 @@ export function UploadFlow({
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <Brand back />
+      <Header back />
       <main
         className="page"
         style={{
@@ -214,63 +214,5 @@ export function UploadFlow({
         </div>
       </main>
     </div>
-  );
-}
-
-// The header on these screens: the logo, and a Back link on the upload screen (as on the canvas).
-function Brand({ back = false }: { back?: boolean }) {
-  return (
-    <header
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 16,
-        padding: "20px clamp(16px, 4vw, 48px)",
-        boxSizing: "border-box",
-        width: "100%",
-        maxWidth: 1440,
-        margin: "0 auto",
-      }}
-    >
-      <Link
-        href="/"
-        aria-label="Group Chat Awards 2026, home"
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          gap: 8,
-          textDecoration: "none",
-          color: "#0B0B0C",
-        }}
-      >
-        <span className="s" style={{ fontSize: 28, lineHeight: 1 }}>
-          Group Chat
-        </span>
-        <span className="d" style={{ fontSize: 24 }}>
-          Awards 2026
-        </span>
-      </Link>
-      {back && (
-        <Link
-          href="/"
-          style={{
-            font: "600 15px/1 var(--font-hanken), sans-serif",
-            color: "#3A2414",
-            textDecoration: "none",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            minHeight: 44,
-            padding: "0 16px",
-            borderRadius: 999,
-          }}
-        >
-          <BackIcon />
-          Back
-        </Link>
-      )}
-    </header>
   );
 }
