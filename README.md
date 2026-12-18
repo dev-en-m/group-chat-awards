@@ -87,4 +87,4 @@ Uses [dev-en-m/deployment-kit](https://github.com/dev-en-m/deployment-kit).
 
 A merge into `main` that changes `api/` runs the tests, builds the image and deploys it. Branch flow: `feature/*` → `develop` → `main`.
 
-More: [decisions](docs/decisions.md) and [note for 8x](docs/note-for-8x.md).
+More: [technical deep dive](docs/technical-deep-dive.md), [decisions](docs/decisions.md) and [note for 8x](docs/note-for-8x.md).
