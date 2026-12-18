@@ -87,7 +87,7 @@ func (h *generateHandlers) generate(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()
 		out, fallbacks = h.Generator.Generate(r.Context(), in)
 		model = h.ModelName
-		h.trace(r.Context(), id, in, out, fallbacks, started)
+		h.trace(r.Context(), id, in, out, fallbacks, started, userID, sessionIDFrom(r))
 	}
 	result, _ := json.Marshal(out)
 	saved, err := h.Generations.Save(r.Context(), userID, id, result, out.PromptVersion, model)
@@ -130,7 +130,15 @@ func inputFrom(row store.ForGenerate) (generate.Input, error) {
 	return in, nil
 }
 
-func (h *generateHandlers) trace(ctx context.Context, id string, in generate.Input, out generate.Output, fallbacks []string, started time.Time) {
+func sessionIDFrom(r *http.Request) string {
+	c, err := r.Cookie(providerCookie)
+	if err != nil {
+		return ""
+	}
+	return c.Value
+}
+
+func (h *generateHandlers) trace(ctx context.Context, id string, in generate.Input, out generate.Output, fallbacks []string, started time.Time, userID, sessionID string) {
 	if h.Telemetry == nil {
 		return
 	}
@@ -143,7 +151,8 @@ func (h *generateHandlers) trace(ctx context.Context, id string, in generate.Inp
 	output, _ := json.Marshal(out)
 	info := telemetry.GenerationInfo{ReportID: id, Model: h.ModelName, PromptVersion: out.PromptVersion, Start: started, End: time.Now(),
 		Fallbacks: fallbacks, Members: len(in.Members), Awards: awards, Candidates: len(in.Candidates),
-		Input: generate.Messages(in), Output: string(output)}
+		Input: generate.Messages(out.Prompted), Output: string(output),
+		UserID: userID, SessionID: sessionID, InputTokens: out.Usage.Input, OutputTokens: out.Usage.Output, Temperature: generate.Temperature}
 	go func(ctx context.Context) {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		defer cancel()

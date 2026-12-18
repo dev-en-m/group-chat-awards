@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { MotionConfig, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics/track";
 import type { AwardKey } from "@/lib/awards/meta";
 import { SITE_DOMAIN } from "@/lib/config";
 import { setHidden, type CurrentReport } from "@/lib/report/current";
@@ -38,7 +39,11 @@ export function StoryPlayer({
   const item = items[i];
   const isHidden = hidden.includes(item.id);
   const next = () =>
-    i < items.length - 1 ? setI(i + 1) : paid ? undefined : setEnd(true);
+    i < items.length - 1
+      ? setI(i + 1)
+      : paid
+        ? undefined
+        : (track("free_awards_completed", { awards_seen: items.length }), setEnd(true));
   const prev = () => (end ? setEnd(false) : setI(Math.max(0, i - 1)));
   const download = async () => {
     if (!cardRef.current) return;

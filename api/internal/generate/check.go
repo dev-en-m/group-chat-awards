@@ -42,10 +42,13 @@ type Moment struct {
 }
 
 type Output struct {
-	PromptVersion string            `json:"promptVersion"`
-	Speeches      map[string]string `json:"speeches"`
-	Moments       []Moment          `json:"moments"`
-	Personality   string            `json:"personality"`
+	PromptVersion   string            `json:"promptVersion"`
+	Speeches        map[string]string `json:"speeches"`
+	Moments         []Moment          `json:"moments"`
+	Personality     string            `json:"personality"`
+	Usage           Usage             `json:"-"`
+	SelectionFailed bool              `json:"-"`
+	Prompted        Input             `json:"-"`
 }
 
 func okLength(s string, max int) bool {

@@ -67,6 +67,21 @@ describe("candidates and payload", () => {
     expect(payload.candidates.every((c) => c.text.length <= MAX_CHARACTERS)).toBe(true);
   });
 
+  it("sends a wide pool of up to 120 messages, and the narrow formula of 40 stays inside it", () => {
+    const long: Message[] = Array.from({ length: 5000 }, (_, i) =>
+      m(`Friend ${i % 6}`, i * 7, i % 3 ? "lol that is so true " + "word ".repeat(80) : "this is a very funny joke " + i));
+    const wide = selectCandidates(long);
+    const narrow = selectCandidates(long, true);
+    expect(narrow.length).toBeLessThanOrEqual(40);
+    expect(wide.length).toBeGreaterThan(narrow.length);
+    expect(wide.length).toBeLessThanOrEqual(MAX_CANDIDATES);
+    expect(MAX_CANDIDATES).toBe(120);
+    for (const id of narrow) expect(wide).toContain(id);
+    const awards = computeAwards(long);
+    expect(buildPayload(long, awards).payload.candidates.length).toBe(wide.length);
+    expect(buildPayload(long, awards, true).payload.candidates.length).toBe(narrow.length);
+  });
+
   it("proves the payload holds no name, phone number, email address or link", () => {
     const { payload, book } = buildPayload(chat, computeAwards(chat));
     expect(payload.candidates).toHaveLength(6); // every real line is in it, cleaned

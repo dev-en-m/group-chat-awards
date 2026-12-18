@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
+import { currencyFor, recallCurrency, rememberCurrency, track } from "@/lib/analytics/track";
 import { PlayIcon } from "@/components/icons";
 import { StoryPlayer } from "@/components/story/StoryPlayer";
 import type { ModelOutput } from "@/lib/ai/types";
@@ -18,7 +19,6 @@ import {
   createShare,
   revokeShare,
   sendFeedback,
-  endSession,
   type ServerReport,
 } from "@/lib/api";
 import { loginUrl } from "@/lib/config";
@@ -74,6 +74,7 @@ export function ReportView({ id }: { id: string }) {
       .then(async (done) => {
         if (stop.signal.aborted) return;
         if (!done) return setLate(true);
+        track("payment_succeeded", { currency: recallCurrency(window.sessionStorage) });
         const server = await getReport(id);
         setState((old) => (old.name === "ready" ? { ...old, server } : old));
       })
@@ -88,7 +89,10 @@ export function ReportView({ id }: { id: string }) {
     if (status !== "paid") return;
     let current = true;
     generateReport(id, isSample ? SAMPLE_OUTPUT : undefined)
-      .then(() => getReport(id))
+      .then((made) => {
+        track("speeches_generated", { fallbacks: made.fallbacks });
+        return getReport(id);
+      })
       .then((server) => {
         if (current)
           setState((old) => (old.name === "ready" ? { ...old, server } : old));
@@ -113,6 +117,7 @@ export function ReportView({ id }: { id: string }) {
           .filter((m) => m.author && m.type !== "system")
           .map((m) => m.author!),
       );
+      track("share_created");
       setLink(shareUrl(code, book));
       setCopied(false);
     } catch {
@@ -128,6 +133,9 @@ export function ReportView({ id }: { id: string }) {
   async function pay() {
     setPaying("busy");
     try {
+      const currency = currencyFor(country);
+      rememberCurrency(window.sessionStorage, currency);
+      track("checkout_started", { currency });
       window.location.assign(await startCheckout(id, country));
     } catch {
       setPaying("failed");
@@ -155,10 +163,6 @@ export function ReportView({ id }: { id: string }) {
           });
       });
   }, [id]);
-
-  async function out() {
-    await endSession();
-  }
 
   function watch(local: SavedReport) {
     setCurrentReport(local);
@@ -193,7 +197,7 @@ export function ReportView({ id }: { id: string }) {
           flexDirection: "column",
         }}
       >
-        <Header email={state.email} onSignOut={out} />
+        <Header />
         <button
           className="btn2"
           type="button"
@@ -219,10 +223,7 @@ export function ReportView({ id }: { id: string }) {
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <Header
-        email={state.name === "ready" ? state.email : null}
-        onSignOut={out}
-      />
+      <Header />
       <main
         className="page"
         style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}

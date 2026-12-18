@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Device } from "@/lib/device";
 import { parseInWorker } from "@/lib/parser/client";
+import { messagesBucket, track } from "@/lib/analytics/track";
 import { setCurrentReport } from "@/lib/report/current";
-import { BackIcon, LockIcon } from "../../components/icons";
+import { Header } from "../Header";
+import { LockIcon } from "../../components/icons";
 import { DropZone, type UploadProblem } from "./DropZone";
 import { ExportSteps } from "./ExportSteps";
 import { Processing, type Counts } from "./Processing";
@@ -58,6 +59,7 @@ export function UploadFlow({
         result.reason === "wrong_file_type"
           ? "wrong_file_type"
           : "not_whatsapp_export";
+      track("parse_failed", { reason: kind });
       return setPhase({
         name: "choose",
         problem: { kind, fileName: file.name },
@@ -66,11 +68,13 @@ export function UploadFlow({
     const year = result.awards.yearInNumbers;
     const messages = year.ok ? year.value.messages : 0;
     const members = year.ok ? year.value.members : 0;
-    if (messages < MIN_MESSAGES || members < MIN_MEMBERS)
+    if (messages < MIN_MESSAGES || members < MIN_MEMBERS) {
+      track("parse_failed", { reason: "too_small" });
       return setPhase({
         name: "choose",
         problem: { kind: "too_small", fileName: file.name, messages, members },
       });
+    }
     setCurrentReport({
       source,
       title: groupName(result.messages),
@@ -78,6 +82,7 @@ export function UploadFlow({
       awards: result.awards,
       hidden: [],
     });
+    track("parse_succeeded", { members, messages_bucket: messagesBucket(messages) });
     const days = year.ok ? year.value.activeDays : 0;
     setPhase((p) =>
       p.name === "reading" ? { ...p, counts: { messages, members, days } } : p,
@@ -98,6 +103,7 @@ export function UploadFlow({
   // "Try a sample chat" opens /upload?sample=1: we fetch the sample file and run it through the same worker.
   useEffect(() => {
     if (!sample) return;
+    track("sample_started");
     fetch("/sample/goa-trip-gang.txt")
       .then((r) => r.blob())
       .then((blob) =>
@@ -118,7 +124,7 @@ export function UploadFlow({
           flexDirection: "column",
         }}
       >
-        <Brand />
+        <Header />
         <Processing
           {...phase}
           onCancel={() => {
@@ -135,7 +141,7 @@ export function UploadFlow({
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <Brand back />
+      <Header back />
       <main
         className="page"
         style={{
@@ -194,7 +200,10 @@ export function UploadFlow({
           >
             <DropZone
               problem={phase.problem}
-              onFile={(file) => start(file, "upload")}
+              onFile={(file) => {
+                track("upload_started", { device });
+                void start(file, "upload");
+              }}
             />
             <p
               style={{
@@ -214,63 +223,5 @@ export function UploadFlow({
         </div>
       </main>
     </div>
-  );
-}
-
-// The header on these screens: the logo, and a Back link on the upload screen (as on the canvas).
-function Brand({ back = false }: { back?: boolean }) {
-  return (
-    <header
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 16,
-        padding: "20px clamp(16px, 4vw, 48px)",
-        boxSizing: "border-box",
-        width: "100%",
-        maxWidth: 1440,
-        margin: "0 auto",
-      }}
-    >
-      <Link
-        href="/"
-        aria-label="Group Chat Awards 2026, home"
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          gap: 8,
-          textDecoration: "none",
-          color: "#0B0B0C",
-        }}
-      >
-        <span className="s" style={{ fontSize: 28, lineHeight: 1 }}>
-          Group Chat
-        </span>
-        <span className="d" style={{ fontSize: 24 }}>
-          Awards 2026
-        </span>
-      </Link>
-      {back && (
-        <Link
-          href="/"
-          style={{
-            font: "600 15px/1 var(--font-hanken), sans-serif",
-            color: "#3A2414",
-            textDecoration: "none",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            minHeight: 44,
-            padding: "0 16px",
-            borderRadius: 999,
-          }}
-        >
-          <BackIcon />
-          Back
-        </Link>
-      )}
-    </header>
   );
 }

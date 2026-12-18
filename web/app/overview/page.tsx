@@ -7,7 +7,6 @@ import {
   ApiError,
   getMe,
   listReports,
-  endSession,
   type ReportSummary,
 } from "@/lib/api";
 import { loginUrl } from "@/lib/config";
@@ -48,10 +47,7 @@ export default function OverviewPage() {
       );
   }, []);
 
-  async function out() {
-    await endSession();
-  }
-
+  
   const body = {
     margin: 0,
     font: "500 17px/1.5 var(--font-hanken), sans-serif",
@@ -62,10 +58,7 @@ export default function OverviewPage() {
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <Header
-        email={state.name === "ready" ? state.email : null}
-        onSignOut={out}
-      />
+      <Header />
       <main
         className="page"
         style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}

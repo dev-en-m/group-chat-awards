@@ -12,8 +12,12 @@ import (
 )
 
 type Completer interface {
-	Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, error)
+	Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, Usage, error)
 }
+
+const Temperature = 0.9
+
+type Usage struct{ Input, Output int }
 
 type Moderator interface {
 	Flagged(ctx context.Context, text string) (bool, error)
@@ -70,11 +74,26 @@ func schemaFor(in Input) json.RawMessage {
 }
 
 func (g *Generator) Generate(ctx context.Context, in Input) (Output, []string) {
+	var usage Usage
+	version, failed := PromptVersion, false
+	if len(in.Candidates) > KeepCandidates {
+		var ok bool
+		in, ok = g.pick(ctx, in, &usage)
+		version, failed = PromptVersionSelect, !ok
+	}
+	out, fallbacks := g.generate(ctx, in, &usage)
+	out.Usage, out.PromptVersion, out.SelectionFailed, out.Prompted = usage, version, failed, in
+	return out, fallbacks
+}
+
+func (g *Generator) generate(ctx context.Context, in Input, usage *Usage) (Output, []string) {
 	var raw string
 	for attempt := 0; attempt < 2; attempt++ {
 		cctx, cancel := context.WithTimeout(ctx, g.Timeout)
-		answer, err := g.LLM.Complete(cctx, system, prompt(in), schemaFor(in))
+		answer, used, err := g.LLM.Complete(cctx, system, prompt(in), schemaFor(in))
 		cancel()
+		usage.Input += used.Input
+		usage.Output += used.Output
 		if err == nil {
 			raw = answer
 			break
@@ -111,14 +130,15 @@ func allText(o Output) string {
 }
 
 type OpenAI struct {
-	Key     string
-	BaseURL string
-	Model   string
-	HTTP    *http.Client
+	Key         string
+	BaseURL     string
+	Model       string
+	HTTP        *http.Client
+	Temperature float64
 }
 
 func NewOpenAI(key, model string) *OpenAI {
-	return &OpenAI{Key: key, Model: model, BaseURL: "https://api.openai.com", HTTP: &http.Client{}}
+	return &OpenAI{Key: key, Model: model, BaseURL: "https://api.openai.com", HTTP: &http.Client{}, Temperature: Temperature}
 }
 
 func (o *OpenAI) post(ctx context.Context, path string, body, out any) error {
@@ -140,8 +160,12 @@ func (o *OpenAI) post(ctx context.Context, path string, body, out any) error {
 	return json.NewDecoder(res.Body).Decode(out)
 }
 
-func (o *OpenAI) Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, error) {
+func (o *OpenAI) Complete(ctx context.Context, system, user string, schema json.RawMessage) (string, Usage, error) {
 	var res struct {
+		Usage struct {
+			Prompt     int `json:"prompt_tokens"`
+			Completion int `json:"completion_tokens"`
+		} `json:"usage"`
 		Choices []struct {
 			Message struct {
 				Content string `json:"content"`
@@ -150,19 +174,20 @@ func (o *OpenAI) Complete(ctx context.Context, system, user string, schema json.
 	}
 	err := o.post(ctx, "/v1/chat/completions", map[string]any{
 		"model":       o.Model,
-		"temperature": 0.9,
+		"temperature": o.Temperature,
 		"messages":    []map[string]string{{"role": "system", "content": system}, {"role": "user", "content": user}},
 		"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{
 			"name": "awards", "strict": true, "schema": schema,
 		}},
 	}, &res)
+	used := Usage{Input: res.Usage.Prompt, Output: res.Usage.Completion}
 	if err != nil {
-		return "", err
+		return "", used, err
 	}
 	if len(res.Choices) == 0 {
-		return "", errors.New("openai: no answer")
+		return "", used, errors.New("openai: no answer")
 	}
-	return res.Choices[0].Message.Content, nil
+	return res.Choices[0].Message.Content, used, nil
 }
 
 func (o *OpenAI) Flagged(ctx context.Context, text string) (bool, error) {
