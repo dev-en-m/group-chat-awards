@@ -64,3 +64,54 @@ test("an unknown share link says it was removed or has expired", async ({
     page.getByText("This link was removed or has expired"),
   ).toBeVisible();
 });
+
+const cors = (origin: string) => ({
+  "access-control-allow-origin": origin,
+  "access-control-allow-credentials": "true",
+});
+
+async function mockApi(page: import("@playwright/test").Page, signedIn: boolean) {
+  const origin = new URL(page.url() === "about:blank" ? "http://localhost:3000" : page.url()).origin;
+  await page.route(`${API}/v1/**`, (route) => {
+    const headers = { ...cors(process.env.SMOKE_URL ?? origin), "content-type": "application/json" };
+    const url = route.request().url();
+    if (url.endsWith("/v1/me"))
+      return signedIn
+        ? route.fulfill({ status: 200, headers, body: JSON.stringify({ id: "u1", email: "me@example.com" }) })
+        : route.fulfill({ status: 401, headers, body: JSON.stringify({ error: "sign in" }) });
+    return route.fulfill({ status: 200, headers, body: JSON.stringify({ reports: [] }) });
+  });
+}
+
+test.describe("navigation", () => {
+  test("a signed-in user can reach the reports from any page", async ({ page }) => {
+    await mockApi(page, true);
+    for (const path of ["/", "/upload"]) {
+      await page.goto(path);
+      await expect(page.getByRole("link", { name: "My reports" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "New report" })).toBeVisible();
+      await expect(page.getByText("me@example.com")).toBeVisible();
+      await expect(page.getByRole("link", { name: /home/i })).toHaveAttribute("href", "/overview");
+    }
+    await page.getByRole("link", { name: /home/i }).click();
+    await expect(page).toHaveURL(/\/overview/);
+    await expect(page.getByRole("heading", { name: "My reports" })).toBeVisible();
+  });
+
+  test("a signed-out visitor keeps the landing page and the sign-in link", async ({ page }) => {
+    await mockApi(page, false);
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /home/i })).toHaveAttribute("href", "/");
+    await expect(page.getByRole("link", { name: /already paid/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: "My reports" })).toHaveCount(0);
+  });
+
+  test("the signed-in header does not scroll sideways on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await mockApi(page, true);
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "My reports" })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

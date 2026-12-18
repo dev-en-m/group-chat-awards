@@ -18,7 +18,6 @@ import {
   createShare,
   revokeShare,
   sendFeedback,
-  endSession,
   type ServerReport,
 } from "@/lib/api";
 import { loginUrl } from "@/lib/config";
@@ -156,10 +155,6 @@ export function ReportView({ id }: { id: string }) {
       });
   }, [id]);
 
-  async function out() {
-    await endSession();
-  }
-
   function watch(local: SavedReport) {
     setCurrentReport(local);
     router.push("/awards");
@@ -193,7 +188,7 @@ export function ReportView({ id }: { id: string }) {
           flexDirection: "column",
         }}
       >
-        <Header email={state.email} onSignOut={out} />
+        <Header />
         <button
           className="btn2"
           type="button"
@@ -219,10 +214,7 @@ export function ReportView({ id }: { id: string }) {
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
-      <Header
-        email={state.name === "ready" ? state.email : null}
-        onSignOut={out}
-      />
+      <Header />
       <main
         className="page"
         style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}

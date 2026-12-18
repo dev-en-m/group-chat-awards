@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { endSession } from "@/lib/api";
+import { BackIcon } from "./icons";
 import { loginUrl } from "@/lib/config";
-
-type Props = { email?: string | null; onSignOut?: () => void };
+import { navFor } from "@/lib/session/session";
+import { useSession } from "@/lib/session/useSession";
 
 const pill = {
   display: "flex",
@@ -30,7 +32,10 @@ function UserIcon() {
     </svg>
   );
 }
-export function Header({ email, onSignOut }: Props) {
+export function Header({ back = false }: { back?: boolean }) {
+  const current = useSession();
+  const { logoHref, links } = navFor(current);
+  const email = current.status === "signed-in" ? current.email : null;
   return (
     <header
       style={{
@@ -47,7 +52,7 @@ export function Header({ email, onSignOut }: Props) {
       }}
     >
       <Link
-        href="/"
+        href={logoHref}
         aria-label="Group Chat Awards 2026, home"
         style={{
           display: "flex",
@@ -64,6 +69,46 @@ export function Header({ email, onSignOut }: Props) {
           Awards 2026
         </span>
       </Link>
+      {links.length > 0 && (
+        <nav
+          aria-label="Account"
+          style={{ display: "flex", gap: 8, flexWrap: "wrap", flex: "1 1 auto" }}
+        >
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              style={{
+                ...pill,
+                minHeight: 44,
+                padding: "0 16px",
+                font: "600 15px/1 var(--font-hanken), sans-serif",
+                color: "#3A2414",
+                textDecoration: "none",
+                background: "rgba(255,246,214,.6)",
+              }}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {back && (
+        <Link
+          href={logoHref}
+          style={{
+            ...pill,
+            font: "600 15px/1 var(--font-hanken), sans-serif",
+            color: "#3A2414",
+            textDecoration: "none",
+            minHeight: 44,
+            padding: "0 16px",
+          }}
+        >
+          <BackIcon />
+          Back
+        </Link>
+      )}
       {email ? (
         <div
           style={{
@@ -95,7 +140,7 @@ export function Header({ email, onSignOut }: Props) {
           </span>
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={() => void endSession()}
             style={{
               minHeight: 40,
               padding: "0 16px",
@@ -110,7 +155,7 @@ export function Header({ email, onSignOut }: Props) {
             Sign out
           </button>
         </div>
-      ) : (
+      ) : current.status === "signed-out" ? (
         <a
           href={loginUrl("/overview")}
           style={{
@@ -126,7 +171,7 @@ export function Header({ email, onSignOut }: Props) {
           <UserIcon />
           Already paid? Sign in
         </a>
-      )}
+      ) : null}
     </header>
   );
 }
