@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
 const API = process.env.SMOKE_API ?? "http://localhost:8080";
@@ -128,4 +129,64 @@ test("analytics never sends a share code or the name map", async ({ page }) => {
     expect(text).not.toContain("eyJNZW1iZXIgQSI6IlJvaGFuIn0");
     expect(text).not.toContain("x=1");
   }
+});
+
+test.describe("posthog events", () => {
+  test.skip(!process.env.SMOKE_POSTHOG, "start the app with a fake NEXT_PUBLIC_POSTHOG_KEY and NEXT_PUBLIC_POSTHOG_HOST=http://localhost:9999, then set SMOKE_POSTHOG=1");
+
+  type Captured = { event: string; properties: Record<string, unknown> };
+
+  function decode(buf: Buffer): Captured[] {
+    let text: string;
+    try {
+      text = gunzipSync(buf).toString();
+    } catch {
+      text = buf.toString();
+    }
+    if (text.startsWith("data=")) text = Buffer.from(decodeURIComponent(text.slice(5)), "base64").toString();
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : parsed.batch ?? [parsed];
+  }
+
+  test("a sample journey sends clean events and never a name", async ({ page, request }) => {
+    const events: Captured[] = [];
+    await page.route("http://localhost:9999/**", async (route) => {
+      const buf = route.request().postDataBuffer();
+      if (buf) {
+        try {
+          events.push(...decode(buf));
+        } catch {}
+      }
+      await route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" });
+    });
+    await mockApi(page, true);
+    await page.goto("/");
+    await page.getByRole("link", { name: /try a sample chat/i }).first().click();
+    await page.getByText("The envelope, please").first().click({ timeout: 30_000 });
+    await expect(page).toHaveURL(/\/awards/);
+    for (let i = 0; i < 20; i++) {
+      if (await page.getByText("That was the free part").locator("visible=true").count()) break;
+      await page.keyboard.press("ArrowRight");
+    }
+    await page.getByRole("link", { name: /unlock all awards/i }).locator("visible=true").first().click();
+    await expect(page).toHaveURL(/\/paywall/);
+    await page.waitForTimeout(4000);
+    await page.goto("/s/Ab3dEfGh?x=1#eyJNZW1iZXIgQSI6IlJvaGFuIn0");
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await page.waitForTimeout(3000);
+
+    const names = events.map((e) => e.event);
+    for (const expected of ["landing_viewed", "sample_started", "parse_succeeded", "free_awards_completed", "paywall_viewed", "signed_in", "$identify"])
+      expect(names, `missing ${expected}; got ${names.join(", ")}`).toContain(expected);
+
+    const text = JSON.stringify(events);
+    const sample = await (await request.get("/sample/goa-trip-gang.txt")).text();
+    const authors = new Set([...sample.matchAll(/\] ([^:\n]{1,40}): /g)].map((m) => m[1]));
+    for (const name of authors) expect(text, `the name ${name} leaked`).not.toContain(name);
+    expect(text).not.toContain("Ab3dEfGh");
+    expect(text).not.toContain("eyJNZW1iZXIgQSI6IlJvaGFuIn0");
+    expect(text).not.toContain("x=1");
+    expect(text).not.toMatch(/"\$(current_url|referrer|pathname)":"[^"]*#/);
+  });
 });

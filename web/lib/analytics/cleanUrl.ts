@@ -5,6 +5,11 @@ const HIDDEN = [
   { start: /^\/report\/[^/]+/, to: "/report/[id]" },
 ];
 
+export function cleanPath(path: string): string {
+  const hidden = HIDDEN.find((h) => h.start.test(path));
+  return hidden ? path.replace(hidden.start, hidden.to) : path;
+}
+
 export function cleanUrl(raw: string): string | null {
   let url: URL;
   try {
@@ -12,9 +17,7 @@ export function cleanUrl(raw: string): string | null {
   } catch {
     return null;
   }
-  const hidden = HIDDEN.find((h) => h.start.test(url.pathname));
-  const path = hidden ? url.pathname.replace(hidden.start, hidden.to) : url.pathname;
-  return url.origin + path;
+  return url.origin + cleanPath(url.pathname);
 }
 
 export function cleanEvent(event: BeforeSendEvent): BeforeSendEvent | null {

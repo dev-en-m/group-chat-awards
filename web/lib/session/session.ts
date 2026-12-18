@@ -3,11 +3,11 @@ import { getMe } from "../api";
 export type Session =
   | { status: "loading" }
   | { status: "signed-out" }
-  | { status: "signed-in"; email: string };
+  | { status: "signed-in"; id: string; email: string };
 
 const LOADING: Session = { status: "loading" };
 
-export function createSessionStore(fetchMe: () => Promise<{ email: string }>) {
+export function createSessionStore(fetchMe: () => Promise<{ id: string; email: string }>) {
   let state: Session = LOADING;
   let started = false;
   const listeners = new Set<() => void>();
@@ -25,7 +25,7 @@ export function createSessionStore(fetchMe: () => Promise<{ email: string }>) {
       if (started) return;
       started = true;
       fetchMe().then(
-        (me) => set({ status: "signed-in", email: me.email }),
+        (me) => set({ status: "signed-in", id: me.id, email: me.email }),
         () => set({ status: "signed-out" }),
       );
     },

@@ -3,10 +3,10 @@ import { createSessionStore, navFor } from "./session";
 
 describe("session store", () => {
   it("starts as loading, then becomes signed in with the email", async () => {
-    const store = createSessionStore(() => Promise.resolve({ email: "a@b.c" }));
+    const store = createSessionStore(() => Promise.resolve({ id: "u1", email: "a@b.c" }));
     expect(store.get()).toEqual({ status: "loading" });
     store.start();
-    await vi.waitFor(() => expect(store.get()).toEqual({ status: "signed-in", email: "a@b.c" }));
+    await vi.waitFor(() => expect(store.get()).toEqual({ status: "signed-in", id: "u1", email: "a@b.c" }));
   });
 
   it("becomes signed out when the call fails", async () => {
@@ -16,7 +16,7 @@ describe("session store", () => {
   });
 
   it("asks the server one time, however many pages start it", async () => {
-    const fetchMe = vi.fn(() => Promise.resolve({ email: "a@b.c" }));
+    const fetchMe = vi.fn(() => Promise.resolve({ id: "u1", email: "a@b.c" }));
     const store = createSessionStore(fetchMe);
     store.start();
     store.start();
@@ -26,7 +26,7 @@ describe("session store", () => {
   });
 
   it("tells listeners about a change, and stops after unsubscribe", async () => {
-    const store = createSessionStore(() => Promise.resolve({ email: "a@b.c" }));
+    const store = createSessionStore(() => Promise.resolve({ id: "u1", email: "a@b.c" }));
     const listener = vi.fn();
     const off = store.subscribe(listener);
     store.start();
@@ -37,7 +37,7 @@ describe("session store", () => {
   });
 
   it("asks again after a reset", async () => {
-    const fetchMe = vi.fn(() => Promise.resolve({ email: "a@b.c" }));
+    const fetchMe = vi.fn(() => Promise.resolve({ id: "u1", email: "a@b.c" }));
     const store = createSessionStore(fetchMe);
     store.start();
     await vi.waitFor(() => expect(store.get().status).toBe("signed-in"));
@@ -50,7 +50,7 @@ describe("session store", () => {
 
 describe("navFor", () => {
   it("sends a signed-in user to the reports, with links", () => {
-    expect(navFor({ status: "signed-in", email: "a@b.c" })).toEqual({
+    expect(navFor({ status: "signed-in", id: "u1", email: "a@b.c" })).toEqual({
       logoHref: "/overview",
       links: [
         { href: "/overview", label: "My reports" },

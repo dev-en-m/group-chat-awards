@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { Track } from "@/components/Track";
 import { BackIcon, CheckIcon } from "@/components/icons";
 import { LockedCard } from "@/components/paywall/LockedCard";
 import { FINAL_TITLE, FREE, ORDER, TITLES } from "@/lib/awards/meta";
@@ -51,6 +52,7 @@ export default function PaywallPage() {
       className="bg"
       style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
     >
+      <Track event="paywall_viewed" />
       <Header />
       <main className="page split">
         <section className="split-main" style={{ gap: 24 }}>

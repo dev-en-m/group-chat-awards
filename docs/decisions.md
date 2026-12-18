@@ -79,3 +79,14 @@ Short answers to "why is it like this?".
 - Checked in development: the payload holds only the cleaned URL (`o` and `dp`). Check it again on the live site after the first deploy.
 - Limit: the referrer is added by the script and `beforeSend` cannot change it. A browser removes the `#` part from a referrer, but the path can still hold a code if a visitor moves from a share page to another page of ours.
 - The free Hobby plan allows 50,000 events a month.
+
+## Product analytics (PostHog)
+- 14 events follow the user journey: `landing_viewed`, `sample_started`, `upload_started`, `parse_succeeded`, `parse_failed`, `free_awards_completed`, `paywall_viewed`, `consent_accepted`, `sign_in_started`, `signed_in`, `checkout_started`, `payment_succeeded`, `speeches_generated`, `share_created`. Vercel Analytics counts page views. PostHog counts the product steps. They do not overlap much.
+- The rule is "events and counts only, never names or text". The `track` function (`web/lib/analytics/track.ts`) has typed properties, and a guard drops any property that is not a number, a boolean or one of a fixed list of words (device, failure reason, currency, size bucket). A name or a message cannot get in by mistake.
+- PostHog adds `$current_url`, `$pathname` and `$referrer` to every event. The `before_send` hook (`web/lib/analytics/posthogClean.ts`) cleans them with the same rules as Vercel Analytics: no `#` part, no query, `/s/[code]`, `/report/[id]`. A URL that cannot be read is removed.
+- Autocapture, session recording, surveys, feature flags and automatic page views are off. The browser keeps the id in local storage. `identify` uses our user id, never the email.
+- With no `NEXT_PUBLIC_POSTHOG_KEY`, nothing starts. `NEXT_PUBLIC_POSTHOG_HOST` defaults to `https://us.i.posthog.com`. `NEXT_PUBLIC_POSTHOG_TEST=1` turns off PostHog's bot filter, for the smoke test only.
+- `signed_in` fires once for each browser tab session when the session check succeeds, so it also counts users who were already signed in. `payment_succeeded` fires in the browser when the report page sees the paid status. A user who closes the tab first is missed, and the server webhook would be the exact source.
+- The optional price flag is not built. It needs more traffic, and it would have to change the amount that Stripe charges.
+- We keep the PostHog default, so PostHog stores the visitor IP address on each event, and we get country and city from it. This is a choice. The IP is personal data. The privacy text for visitors must say that PostHog sees it, and a deletion request must reach PostHog too. The project setting "Discard client IP data" would remove it.
+- `SMOKE_POSTHOG=1` runs a smoke test with a fake key and host. It checks the events and that no author name, share code, query or `#` part appears.

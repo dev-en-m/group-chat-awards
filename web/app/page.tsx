@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { Track } from "@/components/Track";
 import { LockIcon, PlayIcon, UploadIcon } from "@/components/icons";
 import { SampleCards } from "@/components/landing/SampleCards";
 
@@ -7,6 +8,7 @@ import { SampleCards } from "@/components/landing/SampleCards";
 export default function Landing() {
   return (
     <div className="bg" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
+      <Track event="landing_viewed" />
       <Header />
       <main className="page" style={{ flex: 1, position: "relative", display: "flex", flexDirection: "column" }}>
         <h1 style={{ margin: 0, display: "flex", flexDirection: "column", position: "relative", zIndex: 1 }}>
