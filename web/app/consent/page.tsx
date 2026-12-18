@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Header } from "@/components/Header";
 import { ArrowIcon } from "@/components/icons";
 import { CodeBookPanel } from "@/components/paywall/CodeBookPanel";
+import { track } from "@/lib/analytics/track";
 import { loginUrl } from "@/lib/config";
 import {
   getCurrentReport,
@@ -42,6 +43,7 @@ export default function ConsentPage() {
       const result = await submitReport(strip(saved));
       if (result === "sign-in") {
         if (fromSignIn) throw new Error("Sign-in did not finish. Try again.");
+        track("sign_in_started");
         window.location.assign(loginUrl(RETURN)); // the report is already in IndexedDB
         return;
       }
@@ -55,6 +57,7 @@ export default function ConsentPage() {
   }
 
   async function agree() {
+    track("consent_accepted");
     const current = getCurrentReport();
     if (current) await savePending(current); // first save, then leave for sign-in
     await send(false);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { endSession } from "@/lib/api";
 import { BackIcon } from "./icons";
+import { track } from "@/lib/analytics/track";
 import { loginUrl } from "@/lib/config";
 import { navFor } from "@/lib/session/session";
 import { useSession } from "@/lib/session/useSession";
@@ -158,6 +159,7 @@ export function Header({ back = false }: { back?: boolean }) {
       ) : current.status === "signed-out" ? (
         <a
           href={loginUrl("/overview")}
+          onClick={() => track("sign_in_started")}
           style={{
             ...pill,
             font: "600 15px/1 var(--font-hanken), sans-serif",

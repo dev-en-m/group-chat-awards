@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanEvent, cleanUrl } from "./cleanUrl";
+import { cleanEvent, cleanPath, cleanUrl } from "./cleanUrl";
 
 const SITE = "https://awards.devendram.com";
 
@@ -48,5 +48,13 @@ describe("cleanEvent", () => {
 
   it("drops an event with a url that cannot be read", () => {
     expect(cleanEvent({ type: "event", url: "???" })).toBeNull();
+  });
+});
+
+describe("cleanPath", () => {
+  it("hides codes and ids in a path", () => {
+    expect(cleanPath("/s/abc")).toBe("/s/[code]");
+    expect(cleanPath("/report/123/extra")).toBe("/report/[id]/extra");
+    expect(cleanPath("/upload")).toBe("/upload");
   });
 });

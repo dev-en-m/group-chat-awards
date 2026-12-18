@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Device } from "@/lib/device";
 import { parseInWorker } from "@/lib/parser/client";
+import { messagesBucket, track } from "@/lib/analytics/track";
 import { setCurrentReport } from "@/lib/report/current";
 import { Header } from "../Header";
 import { LockIcon } from "../../components/icons";
@@ -58,6 +59,7 @@ export function UploadFlow({
         result.reason === "wrong_file_type"
           ? "wrong_file_type"
           : "not_whatsapp_export";
+      track("parse_failed", { reason: kind });
       return setPhase({
         name: "choose",
         problem: { kind, fileName: file.name },
@@ -66,11 +68,13 @@ export function UploadFlow({
     const year = result.awards.yearInNumbers;
     const messages = year.ok ? year.value.messages : 0;
     const members = year.ok ? year.value.members : 0;
-    if (messages < MIN_MESSAGES || members < MIN_MEMBERS)
+    if (messages < MIN_MESSAGES || members < MIN_MEMBERS) {
+      track("parse_failed", { reason: "too_small" });
       return setPhase({
         name: "choose",
         problem: { kind: "too_small", fileName: file.name, messages, members },
       });
+    }
     setCurrentReport({
       source,
       title: groupName(result.messages),
@@ -78,6 +82,7 @@ export function UploadFlow({
       awards: result.awards,
       hidden: [],
     });
+    track("parse_succeeded", { members, messages_bucket: messagesBucket(messages) });
     const days = year.ok ? year.value.activeDays : 0;
     setPhase((p) =>
       p.name === "reading" ? { ...p, counts: { messages, members, days } } : p,
@@ -98,6 +103,7 @@ export function UploadFlow({
   // "Try a sample chat" opens /upload?sample=1: we fetch the sample file and run it through the same worker.
   useEffect(() => {
     if (!sample) return;
+    track("sample_started");
     fetch("/sample/goa-trip-gang.txt")
       .then((r) => r.blob())
       .then((blob) =>
@@ -194,7 +200,10 @@ export function UploadFlow({
           >
             <DropZone
               problem={phase.problem}
-              onFile={(file) => start(file, "upload")}
+              onFile={(file) => {
+                track("upload_started", { device });
+                void start(file, "upload");
+              }}
             />
             <p
               style={{
